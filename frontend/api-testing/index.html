@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Testing — AI UI Developer Agent</title>
+  <script>(function(){var t=localStorage.getItem('ai-ui-agent-theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script src="/scripts/theme.js" defer></script>
+</head>
+<body>
+
+<div class="page-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<header class="mobile-header">
+  <a href="/" class="mobile-logo">
+    <div class="mobile-logo-icon">✦</div>
+    AI UI Agent
+  </a>
+  <div style="display:flex;gap:8px">
+    <button class="hamburger-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+      <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button class="hamburger-btn" id="menu-btn" aria-label="Open menu">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-overlay" id="overlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <a href="/" class="sidebar-logo">
+    <div class="sidebar-logo-icon">✦</div>
+    <div class="sidebar-logo-text">AI UI Agent<span>Developer Tools</span></div>
+  </a>
+  <div class="nav-label mb-2">Build</div>
+  <a href="/" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </a>
+  <a href="/figma-import" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4"/><path d="M12 2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4"/><path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/><path d="M8 10H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2z"/><path d="M12 18v4"/></svg>
+    Figma Import
+  </a>
+  <a href="/code-generator" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+    Code Generator
+  </a>
+  <a href="/full-stack-generator" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+    Full Stack
+  </a>
+
+  <div class="nav-label mb-2" style="margin-top:16px">Tools</div>
+  <a href="/chat-assistant" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Chat Assistant
+  </a>
+  <a href="/api-testing" class="nav-item active">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+    API Testing
+  </a>
+  <a href="/code-refactor" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    Code Refactor
+  </a>
+  <a href="/doc-generator" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    Doc Generator
+  </a>
+
+  <div class="nav-label mb-2" style="margin-top:16px">Manage</div>
+  <a href="/history" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    History
+  </a>
+  <a href="/settings" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </a>
+  <div class="sidebar-bottom">
+    <button class="theme-btn" onclick="toggleTheme()">
+      <svg class="nav-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="nav-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      Toggle Theme
+    </button>
+  </div>
+</aside>
+
+<div class="layout">
+  <main class="main">
+
+    <div class="page-header">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="badge badge-rose">🔌 API Testing</span>
+      </div>
+      <h1 class="page-title">Test <span>APIs</span> Visually</h1>
+      <p class="page-subtitle">Send HTTP requests and inspect responses — GET, POST, PUT, DELETE</p>
+    </div>
+
+    <div style="max-width:780px;display:flex;flex-direction:column;gap:16px">
+
+      <!-- Request builder -->
+      <div class="card card-p">
+        <div class="section-label mb-4">
+          <span class="dot dot-violet"></span>
+          Request
+        </div>
+
+        <!-- URL row -->
+        <div style="display:flex;gap:10px;margin-bottom:16px">
+          <select id="method" class="input" style="width:120px;flex-shrink:0;font-weight:600;font-size:13px">
+            <option style="color:#22d3ee">GET</option>
+            <option style="color:#10b981">POST</option>
+            <option style="color:#f59e0b">PUT</option>
+            <option style="color:#f43f5e">DELETE</option>
+            <option>PATCH</option>
+          </select>
+          <input type="url" id="url" placeholder="https://api.example.com/users" class="input" style="flex:1">
+          <button id="send-btn" class="btn btn-primary" style="flex-shrink:0;padding:11px 24px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Send
+          </button>
+        </div>
+
+        <!-- Headers -->
+        <div style="margin-bottom:16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <label style="font-size:12px;font-weight:600;color:var(--text-muted)">Headers (JSON)</label>
+            <button class="btn btn-ghost btn-sm" style="font-size:11px" onclick="document.getElementById('headers').value=JSON.stringify({'Content-Type':'application/json','Authorization':'Bearer '},null,2)">
+              + Auth template
+            </button>
+          </div>
+          <textarea id="headers" class="code-area" style="height:80px;font-size:12px" placeholder='{"Content-Type": "application/json"}'></textarea>
+        </div>
+
+        <!-- Body (shown for non-GET) -->
+        <div id="body-section">
+          <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:8px">Body (JSON)</label>
+          <textarea id="body" class="code-area" style="height:100px;font-size:12px" placeholder='{"key": "value"}'></textarea>
+        </div>
+      </div>
+
+      <!-- Response -->
+      <div class="card" style="overflow:hidden">
+        <div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <div class="section-label">
+            <span class="dot dot-emerald"></span>
+            Response
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span id="status-badge" class="hidden"></span>
+            <span id="time-badge" class="hidden" style="font-size:11px;color:var(--text-muted)"></span>
+            <button id="copy-res-btn" class="btn btn-ghost btn-sm" style="font-size:12px">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy
+            </button>
+          </div>
+        </div>
+        <pre id="response" class="code-area" style="border:none;border-radius:0;min-height:200px;max-height:440px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-word">— Send a request to see the response</pre>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<style>
+  #method option[value="GET"]    { color: #22d3ee; }
+  #method option[value="POST"]   { color: #10b981; }
+  #method option[value="PUT"]    { color: #f59e0b; }
+  #method option[value="DELETE"] { color: #f43f5e; }
+  @keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+</style>
+
+<script>
+  const menuBtn = document.getElementById('menu-btn');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  menuBtn.onclick = () => { sidebar.classList.toggle('open'); overlay.classList.toggle('open'); };
+  overlay.onclick = () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); };
+
+  const methodEl    = document.getElementById('method');
+  const urlEl       = document.getElementById('url');
+  const headersEl   = document.getElementById('headers');
+  const bodyEl      = document.getElementById('body');
+  const sendBtn     = document.getElementById('send-btn');
+  const responseEl  = document.getElementById('response');
+  const statusBadge = document.getElementById('status-badge');
+  const timeBadge   = document.getElementById('time-badge');
+  const copyResBtn  = document.getElementById('copy-res-btn');
+  const bodySection = document.getElementById('body-section');
+
+  // Show/hide body based on method
+  methodEl.onchange = () => {
+    const noBody = ['GET','HEAD'].includes(methodEl.value);
+    bodySection.style.display = noBody ? 'none' : 'block';
+  };
+
+  function colorForStatus(code) {
+    if (code >= 200 && code < 300) return 'badge-emerald';
+    if (code >= 300 && code < 400) return 'badge-cyan';
+    if (code >= 400 && code < 500) return 'badge-amber';
+    return 'badge-rose';
+  }
+
+  sendBtn.onclick = async () => {
+    const url = urlEl.value.trim();
+    if (!url) { responseEl.textContent = '⚠ Please enter a URL'; return; }
+
+    sendBtn.disabled = true;
+    sendBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Sending...';
+    responseEl.textContent = 'Sending request...';
+    statusBadge.className = 'hidden';
+    timeBadge.className = 'hidden';
+
+    const t0 = Date.now();
+    try {
+      let headers = {};
+      if (headersEl.value.trim()) {
+        try { headers = JSON.parse(headersEl.value); } catch(e) { responseEl.textContent = 'Invalid JSON in Headers: ' + e.message; sendBtn.disabled = false; sendBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send'; return; }
+      }
+      let body;
+      if (!['GET','HEAD'].includes(methodEl.value) && bodyEl.value.trim()) {
+        try { body = JSON.parse(bodyEl.value); } catch(e) { responseEl.textContent = 'Invalid JSON in Body: ' + e.message; sendBtn.disabled = false; sendBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send'; return; }
+      }
+
+      const res = await fetch('/api/integration/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, method: methodEl.value, headers, body })
+      });
+
+      const elapsed = Date.now() - t0;
+      const data = await res.json();
+
+      responseEl.textContent = JSON.stringify(data, null, 2);
+
+      // Show status
+      const httpStatus = data?.status || data?.statusCode || res.status;
+      if (httpStatus) {
+        statusBadge.textContent = httpStatus;
+        statusBadge.className = 'badge ' + colorForStatus(Number(httpStatus));
+        statusBadge.classList.remove('hidden');
+      }
+
+      timeBadge.textContent = elapsed + 'ms';
+      timeBadge.className = '';
+      timeBadge.style.cssText = 'font-size:11px;color:var(--text-muted)';
+
+    } catch (err) {
+      responseEl.textContent = 'Error: ' + err.message;
+    }
+
+    sendBtn.disabled = false;
+    sendBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send';
+  };
+
+  copyResBtn.onclick = () => {
+    if (!responseEl.textContent || responseEl.textContent.startsWith('—')) return;
+    navigator.clipboard.writeText(responseEl.textContent);
+    copyResBtn.textContent = '✓ Copied!';
+    setTimeout(() => { copyResBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy'; }, 2000);
+  };
+</script>
+</body>
+</html>

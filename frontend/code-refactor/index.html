@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Refactor — AI UI Developer Agent</title>
+  <script>(function(){var t=localStorage.getItem('ai-ui-agent-theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script src="/scripts/theme.js" defer></script>
+</head>
+<body>
+<div class="page-bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+
+<header class="mobile-header">
+  <a href="/" class="mobile-logo"><div class="mobile-logo-icon">✦</div>AI UI Agent</a>
+  <div style="display:flex;gap:8px">
+    <button class="hamburger-btn" onclick="toggleTheme()">
+      <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button class="hamburger-btn" id="menu-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  </div>
+</header>
+<div class="mobile-overlay" id="overlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <a href="/" class="sidebar-logo">
+    <div class="sidebar-logo-icon">✦</div>
+    <div class="sidebar-logo-text">AI UI Agent<span>Developer Tools</span></div>
+  </a>
+  <div class="nav-label mb-2">Build</div>
+  <a href="/" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+  <a href="/figma-import" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4"/><path d="M12 2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4"/><path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/><path d="M8 10H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2z"/><path d="M12 18v4"/></svg>Figma Import</a>
+  <a href="/code-generator" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code Generator</a>
+  <a href="/full-stack-generator" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>Full Stack</a>
+  <a href="/code-refactor" class="nav-item active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Code Refactor</a>
+  <div style="height:1px;background:var(--border);margin:10px 4px 12px"></div>
+  <div class="nav-label mb-2">Tools</div>
+  <a href="/chat-assistant" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat Assistant</a>
+  <a href="/api-testing" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>API Testing</a>
+  <a href="/doc-generator" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Doc Generator</a>
+  <div style="height:1px;background:var(--border);margin:10px 4px 12px"></div>
+  <div class="nav-label mb-2">Manage</div>
+  <a href="/history" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>History</a>
+  <a href="/settings" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Settings</a>
+  <div class="sidebar-bottom">
+    <button class="theme-btn" onclick="toggleTheme()">
+      <svg class="nav-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="nav-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      Toggle Theme
+    </button>
+  </div>
+</aside>
+
+<div class="layout">
+<main class="main">
+
+  <div class="page-header">
+    <div class="flex items-center gap-3 mb-3">
+      <span class="badge badge-violet">✏️ Code Refactor</span>
+      <span class="badge badge-cyan">AI Powered</span>
+    </div>
+    <h1 class="page-title">Improve Your <span>Existing Code</span></h1>
+    <p class="page-subtitle">Paste any code + describe what to change — AI refactors, fixes, or explains it instantly</p>
+  </div>
+
+  <!-- Mode tabs -->
+  <div style="display:flex;gap:8px;margin-bottom:20px">
+    <button class="mode-btn active" data-mode="refactor" style="display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;border:1px solid rgba(124,58,237,0.4);background:rgba(124,58,237,0.12);color:var(--violet2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Refactor / Fix
+    </button>
+    <button class="mode-btn" data-mode="explain" style="display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-muted);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      Explain Code
+    </button>
+  </div>
+
+  <div class="grid-2" style="align-items:start">
+
+    <!-- Input panel -->
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card card-p">
+        <div class="section-label mb-3"><span class="dot dot-violet"></span>Your Code</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <select id="language" class="input" style="width:140px;font-size:13px">
+            <option value="">Auto detect</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="TypeScript">TypeScript</option>
+            <option value="React JSX">React JSX</option>
+            <option value="Vue">Vue</option>
+            <option value="HTML/CSS">HTML/CSS</option>
+            <option value="Python">Python</option>
+            <option value="Node.js">Node.js</option>
+            <option value="CSS/SCSS">CSS/SCSS</option>
+            <option value="SQL">SQL</option>
+          </select>
+          <button id="clear-input-btn" class="btn btn-ghost btn-sm">Clear</button>
+        </div>
+        <textarea id="code-input" class="code-area" style="height:280px;resize:vertical" placeholder="// Paste your existing code here...
+// Example:
+function fetchUser(id) {
+  return fetch('/api/users/' + id).then(r => r.json())
+}"></textarea>
+      </div>
+
+      <!-- Instruction (refactor mode) -->
+      <div class="card card-p" id="instruction-panel">
+        <div class="section-label mb-3"><span class="dot dot-cyan"></span>What to Change</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px" id="quick-instructions">
+          <button class="qi-btn" data-q="Add TypeScript types to all functions and variables">Add TypeScript</button>
+          <button class="qi-btn" data-q="Convert to async/await from Promise chains">async/await</button>
+          <button class="qi-btn" data-q="Add comprehensive error handling and try/catch blocks">Error handling</button>
+          <button class="qi-btn" data-q="Optimize for performance — reduce re-renders, memoize, improve algorithms">Optimize perf</button>
+          <button class="qi-btn" data-q="Make it responsive and mobile-friendly with proper CSS">Responsive</button>
+          <button class="qi-btn" data-q="Add JSDoc comments to all functions">Add JSDoc</button>
+          <button class="qi-btn" data-q="Refactor to use modern ES6+ features and best practices">Modern ES6+</button>
+          <button class="qi-btn" data-q="Split into smaller, reusable components or functions">Split components</button>
+          <button class="qi-btn" data-q="Fix all bugs and security vulnerabilities">Fix bugs</button>
+          <button class="qi-btn" data-q="Convert CSS to Tailwind CSS classes">→ Tailwind</button>
+        </div>
+        <textarea id="instruction" class="input" rows="4" placeholder="Describe what to do with this code...
+e.g. Add TypeScript types, convert to async/await, fix the bug in the login logic, make it responsive..."></textarea>
+        <button id="refactor-btn" class="btn btn-primary w-full mt-3" style="padding:13px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Refactor Code
+        </button>
+      </div>
+
+      <!-- Explain mode button -->
+      <div id="explain-panel" style="display:none">
+        <button id="explain-btn" class="btn btn-primary w-full" style="padding:13px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          Explain This Code
+        </button>
+      </div>
+
+      <div id="status" class="status-bar hidden"></div>
+    </div>
+
+    <!-- Output panel -->
+    <div class="card" style="overflow:hidden;display:flex;flex-direction:column;min-height:500px">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <div class="section-label" id="output-label"><span class="dot dot-emerald"></span>Output</div>
+        <div style="display:flex;gap:8px">
+          <button id="copy-btn" class="btn btn-ghost btn-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy
+          </button>
+          <button id="use-output-btn" class="btn btn-ghost btn-sm" style="display:none">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="7 16 12 21 17 16"/><line x1="12" y1="21" x2="12" y2="9"/></svg>Use as Input
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div id="out-empty" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center">
+        <div style="width:52px;height:52px;border-radius:14px;background:rgba(124,58,237,0.1);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:12px">✏️</div>
+        <div style="font-size:14px;font-weight:600;color:var(--text-head);margin-bottom:6px">Paste code + describe the change</div>
+        <div style="font-size:12px;color:var(--text-muted)">The improved code will appear here</div>
+      </div>
+
+      <!-- Loading state -->
+      <div id="out-loading" style="flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px">
+        <div style="width:36px;height:36px;border-radius:50%;border:3px solid rgba(124,58,237,0.2);border-top-color:var(--violet2);animation:spin 1s linear infinite;margin-bottom:16px"></div>
+        <div style="font-size:14px;color:var(--text-head)" id="loading-text">Processing...</div>
+      </div>
+
+      <!-- Code output -->
+      <textarea id="code-output" class="code-area" style="flex:1;border:none;border-radius:0;resize:none;display:none;height:100%;min-height:460px" spellcheck="false" readonly></textarea>
+
+      <!-- Explanation output -->
+      <div id="explain-output" style="flex:1;display:none;padding:20px;overflow:auto;font-size:13px;color:var(--text);line-height:1.7;white-space:pre-wrap"></div>
+    </div>
+
+  </div>
+</main>
+</div>
+
+<style>
+.qi-btn { padding:5px 12px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text-muted);font-size:11px;font-weight:500;cursor:pointer;transition:all 0.15s;font-family:inherit; }
+.qi-btn:hover { border-color:rgba(124,58,237,0.4);color:var(--text-head);background:rgba(124,58,237,0.07); }
+@keyframes spin { from{transform:rotate(0deg)}to{transform:rotate(360deg)} }
+</style>
+
+<script>
+const menuBtn=document.getElementById('menu-btn'),sidebar=document.getElementById('sidebar'),overlay=document.getElementById('overlay');
+menuBtn.onclick=()=>{sidebar.classList.toggle('open');overlay.classList.toggle('open')};
+overlay.onclick=()=>{sidebar.classList.remove('open');overlay.classList.remove('open')};
+
+let currentMode = 'refactor';
+
+// Mode switch
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.onclick = () => {
+    currentMode = btn.dataset.mode;
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      b.style.background = 'transparent'; b.style.color = 'var(--text-muted)';
+      b.style.borderColor = 'var(--border)';
+    });
+    btn.style.background = 'rgba(124,58,237,0.12)'; btn.style.color = 'var(--violet2)';
+    btn.style.borderColor = 'rgba(124,58,237,0.4)';
+    document.getElementById('instruction-panel').style.display = currentMode === 'refactor' ? '' : 'none';
+    document.getElementById('explain-panel').style.display = currentMode === 'explain' ? '' : 'none';
+    document.getElementById('output-label').innerHTML = currentMode === 'refactor'
+      ? '<span class="dot dot-emerald"></span>Refactored Code'
+      : '<span class="dot dot-cyan"></span>Explanation';
+  };
+});
+
+// Quick instructions
+document.querySelectorAll('.qi-btn').forEach(b => {
+  b.onclick = () => { document.getElementById('instruction').value = b.dataset.q; };
+});
+
+document.getElementById('clear-input-btn').onclick = () => { document.getElementById('code-input').value = ''; };
+
+function setStatus(msg, type) {
+  const s = document.getElementById('status');
+  s.textContent = msg; s.className = 'status-bar ' + type; s.classList.remove('hidden');
+}
+
+function showLoading(msg) {
+  document.getElementById('out-empty').style.display = 'none';
+  document.getElementById('out-loading').style.display = 'flex';
+  document.getElementById('code-output').style.display = 'none';
+  document.getElementById('explain-output').style.display = 'none';
+  document.getElementById('loading-text').textContent = msg || 'Processing...';
+}
+
+function showCodeOutput(code) {
+  document.getElementById('out-empty').style.display = 'none';
+  document.getElementById('out-loading').style.display = 'none';
+  document.getElementById('explain-output').style.display = 'none';
+  const el = document.getElementById('code-output');
+  el.style.display = 'block'; el.value = code;
+  document.getElementById('use-output-btn').style.display = '';
+}
+
+function showExplanation(text) {
+  document.getElementById('out-empty').style.display = 'none';
+  document.getElementById('out-loading').style.display = 'none';
+  document.getElementById('code-output').style.display = 'none';
+  const el = document.getElementById('explain-output');
+  el.style.display = 'block'; el.textContent = text;
+  document.getElementById('use-output-btn').style.display = 'none';
+}
+
+document.getElementById('refactor-btn').onclick = async () => {
+  const code = document.getElementById('code-input').value.trim();
+  const instruction = document.getElementById('instruction').value.trim();
+  const language = document.getElementById('language').value;
+  if (!code) { setStatus('Paste your code first', 'error'); return; }
+  if (!instruction) { setStatus('Describe what to change', 'error'); return; }
+  document.getElementById('status').classList.add('hidden');
+  showLoading('Refactoring your code...');
+  try {
+    const apiKey = localStorage.getItem('gemini-api-key');
+    const res = await fetch('/api/refactor/improve', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', ...(apiKey && {'x-api-key':apiKey}) },
+      body: JSON.stringify({ code, instruction, language })
+    });
+    const data = await res.json();
+    if (data.code) { showCodeOutput(data.code); setStatus('Done! Code refactored successfully.', 'success'); }
+    else throw new Error(data.error || 'Refactoring failed');
+  } catch(err) { document.getElementById('out-loading').style.display='none'; document.getElementById('out-empty').style.display='flex'; setStatus(err.message,'error'); }
+};
+
+document.getElementById('explain-btn').onclick = async () => {
+  const code = document.getElementById('code-input').value.trim();
+  const language = document.getElementById('language').value;
+  if (!code) { setStatus('Paste your code first', 'error'); return; }
+  document.getElementById('status').classList.add('hidden');
+  showLoading('Analyzing your code...');
+  try {
+    const apiKey = localStorage.getItem('gemini-api-key');
+    const res = await fetch('/api/refactor/explain', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', ...(apiKey && {'x-api-key':apiKey}) },
+      body: JSON.stringify({ code, language })
+    });
+    const data = await res.json();
+    if (data.explanation) { showExplanation(data.explanation); setStatus('Done!', 'success'); }
+    else throw new Error(data.error || 'Failed');
+  } catch(err) { document.getElementById('out-loading').style.display='none'; document.getElementById('out-empty').style.display='flex'; setStatus(err.message,'error'); }
+};
+
+document.getElementById('copy-btn').onclick = () => {
+  const code = document.getElementById('code-output');
+  const explain = document.getElementById('explain-output');
+  const text = code.style.display !== 'none' ? code.value : explain.textContent;
+  if (!text) return;
+  navigator.clipboard.writeText(text);
+  const btn = document.getElementById('copy-btn');
+  btn.textContent = '✓ Copied!';
+  setTimeout(() => { btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy'; }, 2000);
+};
+
+document.getElementById('use-output-btn').onclick = () => {
+  const val = document.getElementById('code-output').value;
+  if (val) document.getElementById('code-input').value = val;
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — AI UI Developer Agent</title>
+  <script>(function(){var t=localStorage.getItem('ai-ui-agent-theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script src="/scripts/theme.js" defer></script>
+</head>
+<body>
+<div class="page-bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+
+<header class="mobile-header">
+  <a href="/" class="mobile-logo"><div class="mobile-logo-icon">✦</div>AI UI Agent</a>
+  <div style="display:flex;gap:8px">
+    <button class="hamburger-btn" onclick="toggleTheme()">
+      <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button class="hamburger-btn" id="menu-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  </div>
+</header>
+<div class="mobile-overlay" id="overlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <a href="/" class="sidebar-logo"><div class="sidebar-logo-icon">✦</div><div class="sidebar-logo-text">AI UI Agent<span>Developer Tools</span></div></a>
+  <div class="nav-label mb-2">Build</div>
+  <a href="/" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+  <a href="/figma-import" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4"/><path d="M12 2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4"/><path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/><path d="M8 10H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2z"/><path d="M12 18v4"/></svg>Figma Import</a>
+  <a href="/code-generator" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code Generator</a>
+  <a href="/full-stack-generator" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>Full Stack</a>
+  <a href="/code-refactor" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Code Refactor</a>
+  <div style="height:1px;background:var(--border);margin:10px 4px 12px"></div>
+  <div class="nav-label mb-2">Tools</div>
+  <a href="/chat-assistant" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat Assistant</a>
+  <a href="/api-testing" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>API Testing</a>
+  <a href="/doc-generator" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Doc Generator</a>
+  <div style="height:1px;background:var(--border);margin:10px 4px 12px"></div>
+  <div class="nav-label mb-2">Manage</div>
+  <a href="/history" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>History</a>
+  <a href="/settings" class="nav-item active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Settings</a>
+  <div class="sidebar-bottom">
+    <button class="theme-btn" onclick="toggleTheme()">
+      <svg class="nav-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="nav-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      Toggle Theme
+    </button>
+  </div>
+</aside>
+
+<div class="layout">
+<main class="main">
+  <div class="page-header">
+    <div class="flex items-center gap-3 mb-3"><span class="badge badge-amber">⚙️ Settings</span></div>
+    <h1 class="page-title">App <span>Settings</span></h1>
+    <p class="page-subtitle">Configure API keys, default tech stack, and preferences</p>
+  </div>
+
+  <div style="max-width:680px;display:flex;flex-direction:column;gap:20px">
+
+    <!-- Save banner -->
+    <div id="save-banner" class="status-bar success hidden">✓ Settings saved successfully</div>
+
+    <!-- API Keys -->
+    <div class="card card-p">
+      <div class="section-label mb-4"><span class="dot dot-violet"></span>API Keys</div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px">Gemini API Key <span style="color:var(--rose)">*</span></label>
+          <div style="display:flex;gap:8px">
+            <input type="password" id="gemini-key" class="input" style="flex:1;font-family:monospace;font-size:13px" placeholder="AIza...">
+            <button id="toggle-key" class="btn btn-ghost btn-sm">Show</button>
+          </div>
+          <p style="font-size:11px;color:var(--text-muted);margin-top:5px">Free at <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--violet2);text-decoration:none">aistudio.google.com</a> — required for all AI features</p>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px">Figma Access Token</label>
+          <div style="display:flex;gap:8px">
+            <input type="password" id="figma-token" class="input" style="flex:1;font-family:monospace;font-size:13px" placeholder="figd_...">
+            <button id="toggle-figma" class="btn btn-ghost btn-sm">Show</button>
+          </div>
+          <p style="font-size:11px;color:var(--text-muted);margin-top:5px">Optional — needed for Figma URL import. <a href="https://www.figma.com/developers/api#access-tokens" target="_blank" style="color:var(--violet2);text-decoration:none">Get token</a></p>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px">Gemini Model</label>
+          <select id="gemini-model" class="input" style="font-size:13px">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (recommended)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+            <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+          </select>
+          <p style="font-size:11px;color:var(--text-muted);margin-top:5px">Model used for code generation. gemini-2.5-flash is fastest and free.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Default Tech Stack -->
+    <div class="card card-p">
+      <div class="section-label mb-4"><span class="dot dot-cyan"></span>Default Tech Stack</div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px">Pre-select your preferred tech stack in the Full Stack Generator</p>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px">Frontend Framework</label>
+          <select id="def-frontend" class="input" style="font-size:13px">
+            <option value="React">React</option><option value="Vue 3">Vue 3</option>
+            <option value="Next.js">Next.js</option><option value="Angular">Angular</option>
+            <option value="Svelte">Svelte</option><option value="HTML/CSS/JS">HTML/CSS/JS</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px">CSS Framework</label>
+          <select id="def-styling" class="input" style="font-size:13px">
+            <option value="Tailwind CSS">Tailwind CSS</option><option value="Bootstrap 5">Bootstrap 5</option>
+            <option value="Material UI">Material UI</option><option value="Plain CSS">Plain CSS</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px">Backend</label>
+          <select id="def-backend" class="input" style="font-size:13px">
+            <option value="Node.js + Express">Node.js + Express</option>
+            <option value="Python + FastAPI">Python + FastAPI</option>
+            <option value="Python + Django">Python + Django</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px">Database</label>
+          <select id="def-database" class="input" style="font-size:13px">
+            <option value="MongoDB">MongoDB</option><option value="PostgreSQL">PostgreSQL</option>
+            <option value="MySQL">MySQL</option><option value="SQLite">SQLite</option>
+            <option value="Firebase">Firebase</option><option value="None">None</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px">Authentication</label>
+          <select id="def-auth" class="input" style="font-size:13px">
+            <option value="JWT">JWT Tokens</option><option value="Sessions">Sessions</option>
+            <option value="Firebase Auth">Firebase Auth</option><option value="None">None</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Storage -->
+    <div class="card card-p">
+      <div class="section-label mb-4"><span class="dot dot-amber"></span>Storage & Data</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-head)">Project History</div>
+          <div style="font-size:12px;color:var(--text-muted)" id="history-size">Loading...</div>
+        </div>
+        <button id="clear-history-btn" class="btn btn-ghost btn-sm" style="color:var(--rose);border-color:rgba(244,63,94,0.3)">Clear All</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-head)">All Settings</div>
+          <div style="font-size:12px;color:var(--text-muted)">Reset all settings to defaults</div>
+        </div>
+        <button id="reset-btn" class="btn btn-ghost btn-sm" style="color:var(--rose);border-color:rgba(244,63,94,0.3)">Reset</button>
+      </div>
+    </div>
+
+    <!-- Server Control -->
+    <div class="card card-p">
+      <div class="section-label mb-4"><span class="dot dot-emerald dot-pulse"></span>Server Status</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div id="status-dot" style="width:10px;height:10px;border-radius:50%;background:var(--text-muted);transition:background 0.3s;flex-shrink:0"></div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--text-head)" id="status-text">Checking...</div>
+            <div style="font-size:11px;color:var(--text-muted)" id="status-detail">—</div>
+          </div>
+        </div>
+        <button id="check-btn" class="btn btn-ghost btn-sm">Check</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-head)">Restart Server</div>
+          <div style="font-size:12px;color:var(--text-muted)">Applies code changes — requires nodemon or pm2</div>
+        </div>
+        <button id="restart-btn" class="btn btn-ghost btn-sm" style="color:var(--amber);border-color:rgba(245,158,11,0.3)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Restart
+        </button>
+      </div>
+    </div>
+
+    <!-- Save button -->
+    <button id="save-btn" class="btn btn-primary" style="padding:14px;font-size:15px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13"/><polyline points="7 3 7 8 15 8"/></svg>
+      Save Settings
+    </button>
+
+  </div>
+</main>
+</div>
+
+<script>
+const menuBtn=document.getElementById('menu-btn'),sidebar=document.getElementById('sidebar'),overlay=document.getElementById('overlay');
+menuBtn.onclick=()=>{sidebar.classList.toggle('open');overlay.classList.toggle('open')};
+overlay.onclick=()=>{sidebar.classList.remove('open');overlay.classList.remove('open')};
+
+// Load saved settings
+function loadSettings() {
+  document.getElementById('gemini-key').value   = localStorage.getItem('gemini-api-key') || '';
+  document.getElementById('figma-token').value  = localStorage.getItem('figma-token')    || '';
+  document.getElementById('gemini-model').value = localStorage.getItem('gemini-model')   || 'gemini-2.5-flash';
+  document.getElementById('def-frontend').value = localStorage.getItem('def-frontend')   || 'React';
+  document.getElementById('def-styling').value  = localStorage.getItem('def-styling')    || 'Tailwind CSS';
+  document.getElementById('def-backend').value  = localStorage.getItem('def-backend')    || 'Node.js + Express';
+  document.getElementById('def-database').value = localStorage.getItem('def-database')   || 'MongoDB';
+  document.getElementById('def-auth').value     = localStorage.getItem('def-auth')       || 'JWT';
+
+  // History size
+  try {
+    const h = JSON.parse(localStorage.getItem('fs-history') || '[]');
+    document.getElementById('history-size').textContent = h.length + ' saved projects';
+  } catch(e) { document.getElementById('history-size').textContent = '0 saved projects'; }
+}
+
+// Show/hide toggles
+document.getElementById('toggle-key').onclick = () => {
+  const el = document.getElementById('gemini-key');
+  const showing = el.type === 'text';
+  el.type = showing ? 'password' : 'text';
+  document.getElementById('toggle-key').textContent = showing ? 'Show' : 'Hide';
+};
+document.getElementById('toggle-figma').onclick = () => {
+  const el = document.getElementById('figma-token');
+  const showing = el.type === 'text';
+  el.type = showing ? 'password' : 'text';
+  document.getElementById('toggle-figma').textContent = showing ? 'Show' : 'Hide';
+};
+
+// Save
+document.getElementById('save-btn').onclick = () => {
+  const key = document.getElementById('gemini-key').value.trim();
+  if (key) localStorage.setItem('gemini-api-key', key);
+  const ft = document.getElementById('figma-token').value.trim();
+  if (ft) localStorage.setItem('figma-token', ft);
+  localStorage.setItem('gemini-model',   document.getElementById('gemini-model').value);
+  localStorage.setItem('def-frontend',   document.getElementById('def-frontend').value);
+  localStorage.setItem('def-styling',    document.getElementById('def-styling').value);
+  localStorage.setItem('def-backend',    document.getElementById('def-backend').value);
+  localStorage.setItem('def-database',   document.getElementById('def-database').value);
+  localStorage.setItem('def-auth',       document.getElementById('def-auth').value);
+  const b = document.getElementById('save-banner');
+  b.classList.remove('hidden');
+  setTimeout(() => b.classList.add('hidden'), 3000);
+};
+
+// Clear history
+document.getElementById('clear-history-btn').onclick = () => {
+  const h = JSON.parse(localStorage.getItem('fs-history') || '[]');
+  if (!h.length) return;
+  if (confirm('Delete all ' + h.length + ' saved projects?')) {
+    localStorage.removeItem('fs-history');
+    document.getElementById('history-size').textContent = '0 saved projects';
+  }
+};
+
+// Reset all
+document.getElementById('reset-btn').onclick = () => {
+  if (!confirm('Reset ALL settings? This will clear your API keys too.')) return;
+  ['gemini-api-key','figma-token','gemini-model','def-frontend','def-styling','def-backend','def-database','def-auth'].forEach(k => localStorage.removeItem(k));
+  loadSettings();
+  const b = document.getElementById('save-banner');
+  b.textContent = 'Settings reset to defaults';
+  b.classList.remove('hidden');
+  setTimeout(() => { b.classList.add('hidden'); b.textContent = '✓ Settings saved successfully'; }, 2500);
+};
+
+loadSettings();
+
+// ── Server status ────────────────────────────────────────────
+const statusDot    = document.getElementById('status-dot');
+const statusText   = document.getElementById('status-text');
+const statusDetail = document.getElementById('status-detail');
+
+async function checkServer() {
+  try {
+    const r = await fetch('/api/health', { cache: 'no-store' });
+    const d = await r.json();
+    statusDot.style.background    = '#10b981';
+    statusDot.style.boxShadow     = '0 0 6px rgba(16,185,129,0.6)';
+    statusText.textContent        = 'Server Online';
+    statusText.style.color        = 'var(--emerald)';
+    statusDetail.textContent      = `Uptime ${d.uptime}s · Model: ${d.model}`;
+  } catch {
+    statusDot.style.background    = '#f43f5e';
+    statusDot.style.boxShadow     = '0 0 6px rgba(244,63,94,0.6)';
+    statusText.textContent        = 'Server Offline';
+    statusText.style.color        = 'var(--rose)';
+    statusDetail.textContent      = 'Cannot reach backend';
+  }
+}
+checkServer();
+document.getElementById('check-btn').onclick = checkServer;
+
+// ── Restart ──────────────────────────────────────────────────
+document.getElementById('restart-btn').onclick = async () => {
+  const btn = document.getElementById('restart-btn');
+  btn.disabled = true;
+  btn.textContent = 'Restarting…';
+  statusDot.style.background = '#f59e0b';
+  statusText.textContent     = 'Restarting…';
+  statusText.style.color     = 'var(--amber)';
+  statusDetail.textContent   = 'Waiting for server to come back…';
+
+  try { await fetch('/api/restart', { method: 'POST' }); } catch (_) {}
+
+  // Poll until server is back (max 15s)
+  let attempts = 0;
+  const poll = setInterval(async () => {
+    attempts++;
+    try {
+      const r = await fetch('/api/health', { cache: 'no-store' });
+      if (r.ok) {
+        clearInterval(poll);
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Restart';
+        checkServer();
+      }
+    } catch (_) {}
+    if (attempts >= 30) {
+      clearInterval(poll);
+      btn.disabled = false;
+      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Restart';
+      checkServer();
+    }
+  }, 500);
+};
+</script>
+</body>
+</html>

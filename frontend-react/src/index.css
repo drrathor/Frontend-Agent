@@ -1,0 +1,138 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 5px; }
+  .dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); }
+}
+
+@layer components {
+  /* Orb background */
+  .orb {
+    @apply absolute rounded-full pointer-events-none;
+    filter: blur(80px);
+    opacity: 0.35;
+    animation: drift 20s ease-in-out infinite;
+  }
+  .dark .orb { opacity: 0.35; }
+  html:not(.dark) .orb { opacity: 0.18; }
+
+  /* Glass card */
+  .glass {
+    @apply backdrop-blur-xl border;
+    background: rgba(255,255,255,0.04);
+    border-color: rgba(255,255,255,0.08);
+  }
+  html:not(.dark) .glass {
+    background: rgba(255,255,255,0.92);
+    border-color: rgba(0,0,0,0.08);
+  }
+
+  /* Nav active bar */
+  .nav-active-bar::before {
+    content: '';
+    @apply absolute left-0 rounded-r-sm;
+    top: 20%; bottom: 20%;
+    width: 3px;
+    background: linear-gradient(to bottom, #2563EB, #4A90E2);
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    background: linear-gradient(120deg, #4A90E2, #6BB0F5);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .gradient-text-anim {
+    background: linear-gradient(120deg, #4A90E2, #5BA3F5, #6BB0F5, #4A90E2);
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradient-flow 5s ease infinite;
+  }
+
+  /* Shimmer button */
+  .btn-shimmer {
+    @apply relative overflow-hidden;
+  }
+  .btn-shimmer::after {
+    content: '';
+    @apply absolute top-0 bottom-0;
+    left: -100%;
+    width: 60%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: skewX(-15deg);
+    animation: shimmer-sweep 2.5s ease infinite 1s;
+  }
+
+  /* Code block */
+  .code-block {
+    @apply font-mono text-sm rounded-xl p-4 overflow-x-auto;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  html:not(.dark) .code-block {
+    background: rgba(241,245,249,0.9);
+    border-color: rgba(0,0,0,0.08);
+  }
+}
+
+@layer utilities {
+  .text-muted { @apply text-[#7B8A97] dark:text-slate-400; }
+  .text-soft  { @apply text-[#5A6B7A] dark:text-slate-300; }
+  .text-head  { @apply text-[#2C3E50] dark:text-slate-50; }
+  .bg-surface { background: rgba(255,255,255,0.04); }
+  .dark .bg-surface { background: rgba(255,255,255,0.04); }
+  html:not(.dark) .bg-surface { background: rgba(255,255,255,0.85); }
+}
+
+/* Keyframes */
+@keyframes drift {
+  0%,100% { transform: translate(0,0) scale(1); }
+  25%      { transform: translate(30px,-20px) scale(1.05); }
+  50%      { transform: translate(50px,20px) scale(1.1); }
+  75%      { transform: translate(20px,40px) scale(1.05); }
+}
+@keyframes pulse-dot {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%     { opacity:0.5; transform:scale(0.85); }
+}
+@keyframes float {
+  0%,100% { transform:translateY(0); }
+  50%     { transform:translateY(-8px); }
+}
+@keyframes shimmer-sweep {
+  0%   { left:-100%; }
+  100% { left:150%; }
+}
+@keyframes fade-up {
+  from { opacity:0; transform:translateY(24px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes gradient-flow {
+  0%,100% { background-position:0% 50%; }
+  50%     { background-position:100% 50%; }
+}
+@keyframes counter-up {
+  from { opacity:0; transform:translateY(10px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes scan-line {
+  0%   { top:0%; opacity:0; }
+  5%   { opacity:1; }
+  95%  { opacity:0.5; }
+  100% { top:100%; opacity:0; }
+}

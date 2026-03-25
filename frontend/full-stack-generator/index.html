@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Full Stack Generator — AI UI Developer Agent</title>
+  <script>(function(){var t=localStorage.getItem('ai-ui-agent-theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script src="/scripts/theme.js" defer></script>
+  <!-- Syntax Highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <!-- ZIP Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    /* ── Full Stack Generator Specific Styles ── */
+    .fs-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .config-panel { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 24px; }
+    .tech-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tech-btn {
+      padding: 6px 14px; border-radius: 7px; border: 1px solid var(--border);
+      background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all 0.18s; font-family: inherit;
+    }
+    .tech-btn:hover { border-color: rgba(124,58,237,0.4); color: var(--text-head); background: rgba(124,58,237,0.06); }
+    .tech-btn.active { border-color: var(--violet2); background: rgba(139,92,246,0.15); color: var(--violet2); }
+    .tech-btn.active-cyan   { border-color: var(--cyan);    background: rgba(34,211,238,0.12);  color: var(--cyan); }
+    .tech-btn.active-emerald{ border-color: var(--emerald); background: rgba(16,185,129,0.12);  color: var(--emerald); }
+    .tech-btn.active-amber  { border-color: var(--amber);   background: rgba(245,158,11,0.12);  color: var(--amber); }
+    .tech-btn.active-rose   { border-color: var(--rose);    background: rgba(244,63,94,0.12);   color: var(--rose); }
+
+    /* IDE layout */
+    .ide-wrap {
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      display: flex; height: 520px;
+    }
+    .ide-tree {
+      width: 220px; flex-shrink: 0; border-right: 1px solid var(--border);
+      background: var(--input-bg); overflow-y: auto; padding: 6px 0;
+    }
+    .ide-tree::-webkit-scrollbar { width: 4px; }
+    .ide-tree::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .ide-code {
+      flex: 1; overflow: auto; background: #1a1a2e; position: relative;
+    }
+    [data-theme="light"] .ide-code { background: #1e1e2e; }
+    .ide-code pre { margin: 0; height: 100%; }
+    .ide-code pre code { background: transparent !important; padding: 16px 20px !important; font-size: 12.5px !important; line-height: 1.65 !important; }
+    .ide-code::-webkit-scrollbar { width: 6px; height: 6px; }
+    .ide-code::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 6px; }
+
+    /* File tree items */
+    .tree-dir { user-select: none; }
+    .tree-dir-label {
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 8px; cursor: pointer; font-size: 12px;
+      font-weight: 600; color: var(--text-head); transition: background 0.15s;
+      border-radius: 4px; margin: 1px 4px;
+    }
+    .tree-dir-label:hover { background: var(--surface-hover); }
+    .tree-dir-label svg { transition: transform 0.2s; flex-shrink: 0; }
+    .tree-dir.collapsed .tree-dir-label svg { transform: rotate(-90deg); }
+    .tree-dir.collapsed .tree-children { display: none; }
+    .tree-file {
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 8px; cursor: pointer; font-size: 12px;
+      color: var(--text-soft); border-radius: 4px;
+      margin: 1px 4px; transition: all 0.15s;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tree-file:hover { background: var(--surface-hover); color: var(--text-head); }
+    .tree-file.selected { background: rgba(124,58,237,0.15); color: var(--violet2); }
+    .tree-file .file-icon { font-size: 11px; flex-shrink: 0; }
+
+    /* Code viewer header */
+    .ide-header {
+      padding: 8px 16px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(0,0,0,0.2); min-height: 40px;
+    }
+    .ide-filepath {
+      font-size: 12px; color: rgba(255,255,255,0.6);
+      font-family: 'JetBrains Mono', monospace;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .ide-copy-btn {
+      padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7);
+      font-size: 11px; cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .ide-copy-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    /* Output states */
+    .output-state { display: none; }
+    .output-state.active { display: block; }
+
+    /* Idle/empty state */
+    .idle-state {
+      min-height: 560px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 40px;
+    }
+    .idle-icon {
+      width: 72px; height: 72px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(34,211,238,0.1));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; margin-bottom: 18px;
+      border: 1px solid rgba(124,58,237,0.2);
+    }
+
+    /* Loading state */
+    .loading-state {
+      min-height: 560px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; padding: 40px;
+    }
+    .spinner {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 3px solid rgba(124,58,237,0.2);
+      border-top-color: var(--violet2);
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+    .progress-steps {
+      display: flex; flex-direction: column; gap: 8px;
+      margin-top: 20px; text-align: left; width: 100%; max-width: 340px;
+    }
+    .progress-step {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px; border-radius: 8px; font-size: 13px;
+      transition: all 0.3s;
+    }
+    .progress-step.done   { color: var(--emerald); background: rgba(16,185,129,0.08); }
+    .progress-step.active { color: var(--violet2); background: rgba(124,58,237,0.1); }
+    .progress-step.pending{ color: var(--text-muted); }
+    .progress-step-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .progress-step.done   .progress-step-dot { background: var(--emerald); }
+    .progress-step.active .progress-step-dot { background: var(--violet2); animation: pulse-dot 1s infinite; }
+    .progress-step.pending .progress-step-dot { background: var(--border); }
+
+    /* Result state */
+    .result-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .result-project-name {
+      font-size: 15px; font-weight: 700; color: var(--text-head);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .result-actions { display: flex; gap: 8px; }
+
+    /* Setup steps */
+    .setup-steps { display: flex; flex-direction: column; gap: 10px; }
+    .setup-step {
+      display: flex; gap: 14px; padding: 14px 16px;
+      border-radius: 10px; background: var(--surface-hover);
+      border: 1px solid var(--border);
+    }
+    .setup-step-num {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: rgba(124,58,237,0.15); color: var(--violet2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; flex-shrink: 0;
+    }
+    .setup-step-content { flex: 1; min-width: 0; }
+    .setup-step-title { font-size: 13px; font-weight: 600; color: var(--text-head); margin-bottom: 4px; }
+    .setup-step-cmds { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+    .setup-cmd {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      background: var(--code-bg); padding: 5px 10px; border-radius: 6px;
+      color: var(--cyan); border: 1px solid var(--border); cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: border-color 0.15s;
+    }
+    .setup-cmd:hover { border-color: var(--cyan); }
+    .setup-step-note { font-size: 11px; color: var(--text-muted); }
+
+    /* Tabs */
+    .output-tabs { display: flex; gap: 2px; padding: 0 18px; border-bottom: 1px solid var(--border); }
+    .output-tab {
+      padding: 10px 14px; border: none; background: transparent;
+      color: var(--text-muted); font-size: 13px; font-weight: 500;
+      cursor: pointer; border-bottom: 2px solid transparent;
+      transition: all 0.2s; font-family: inherit; margin-bottom: -1px;
+    }
+    .output-tab:hover { color: var(--text-head); }
+    .output-tab.active { color: var(--violet2); border-bottom-color: var(--violet2); }
+
+    /* Prompt examples */
+    .prompt-example {
+      padding: 6px 10px; border-radius: 7px; border: 1px dashed rgba(124,58,237,0.3);
+      background: transparent; color: var(--text-muted); font-size: 11px;
+      cursor: pointer; text-align: left; transition: all 0.15s; font-family: inherit;
+      line-height: 1.3;
+    }
+    .prompt-example:hover { border-color: var(--violet2); color: var(--text-head); background: rgba(124,58,237,0.06); }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .fs-grid { grid-template-columns: 1fr; }
+      .config-panel { position: static; }
+      .ide-tree { width: 180px; }
+    }
+    @media (max-width: 640px) {
+      .ide-tree { display: none; }
+      .ide-wrap { height: 420px; }
+    }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.4s ease; }
+
+    /* ── Preview Modal ── */
+    #preview-modal {
+      display: none; position: fixed; inset: 0; z-index: 2000;
+      background: rgba(0,0,0,0.88); backdrop-filter: blur(6px);
+      flex-direction: column;
+    }
+    #preview-modal.open { display: flex; }
+    .preview-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 20px; background: var(--surface);
+      border-bottom: 1px solid var(--border); flex-shrink: 0; gap: 12px; flex-wrap: wrap;
+    }
+    .preview-topbar-left { display: flex; align-items: center; gap: 10px; }
+    .preview-topbar-right { display: flex; align-items: center; gap: 8px; }
+    .device-group {
+      display: flex; gap: 3px; background: var(--input-bg);
+      padding: 3px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .device-btn {
+      padding: 5px 9px; border-radius: 6px; border: none; background: transparent;
+      color: var(--text-muted); cursor: pointer; display: flex; align-items: center;
+      transition: all 0.15s; line-height: 1;
+    }
+    .device-btn:hover { color: var(--text-head); background: var(--surface-hover); }
+    .device-btn.active { background: rgba(124,58,237,0.2); color: var(--violet2); }
+    .preview-stage {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      background: #0f1117; overflow: auto; padding: 24px;
+    }
+    .preview-frame-wrap {
+      transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+      border-radius: 14px; overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.6); background: #fff;
+      width: 100%; max-width: 1280px; height: calc(100vh - 120px);
+    }
+    .preview-frame-wrap.tablet  { max-width: 768px; }
+    .preview-frame-wrap.mobile  { max-width: 390px; height: 844px; border-radius: 36px; box-shadow: 0 0 0 8px #1a1a2e, 0 24px 80px rgba(0,0,0,0.6); }
+    #preview-iframe { width: 100%; height: 100%; border: none; display: block; }
+    .preview-loading {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; background: #fff;
+      font-family: system-ui; color: #64748b; gap: 12px; font-size: 14px;
+    }
+    .preview-spinner {
+      width: 36px; height: 36px; border: 3px solid #e2e8f0;
+      border-top-color: #7c3aed; border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Preview Modal ──────────────────────────────────────── -->
+<div id="preview-modal">
+  <div class="preview-topbar">
+    <div class="preview-topbar-left">
+      <span class="dot dot-emerald dot-pulse"></span>
+      <span style="font-size:13px;font-weight:700;color:var(--text-head)" id="preview-title">Live Preview</span>
+      <span style="font-size:11px;padding:2px 10px;border-radius:20px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:var(--amber)">API calls mocked</span>
+    </div>
+    <div class="preview-topbar-right">
+      <!-- Device toggles -->
+      <div class="device-group">
+        <button class="device-btn active" id="dev-desktop" onclick="setDevice('desktop')" title="Desktop">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </button>
+        <button class="device-btn" id="dev-tablet" onclick="setDevice('tablet')" title="Tablet">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg>
+        </button>
+        <button class="device-btn" id="dev-mobile" onclick="setDevice('mobile')" title="Mobile">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <!-- Refresh -->
+      <button onclick="refreshPreview()" class="btn btn-ghost btn-sm" title="Refresh preview">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Refresh
+      </button>
+      <!-- Close -->
+      <button onclick="closePreview()" class="btn btn-ghost btn-sm" style="color:var(--rose)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        Close
+      </button>
+    </div>
+  </div>
+  <div class="preview-stage">
+    <div class="preview-frame-wrap" id="preview-frame-wrap">
+      <iframe id="preview-iframe" sandbox="allow-scripts allow-same-origin" title="App Preview"></iframe>
+    </div>
+  </div>
+</div>
+
+<div class="page-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- Mobile header -->
+<header class="mobile-header">
+  <a href="/" class="mobile-logo">
+    <div class="mobile-logo-icon">✦</div>
+    AI UI Agent
+  </a>
+  <div style="display:flex;gap:8px">
+    <button class="hamburger-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+      <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button class="hamburger-btn" id="menu-btn" aria-label="Open menu">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-overlay" id="overlay"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <a href="/" class="sidebar-logo">
+    <div class="sidebar-logo-icon">✦</div>
+    <div class="sidebar-logo-text">AI UI Agent<span>Developer Tools</span></div>
+  </a>
+  <div class="nav-label mb-2">Build</div>
+  <a href="/" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </a>
+  <a href="/figma-import" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4"/><path d="M12 2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4"/><path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/><path d="M8 10H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2z"/><path d="M12 18v4"/></svg>
+    Figma Import
+  </a>
+  <a href="/code-generator" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+    Code Generator
+  </a>
+  <a href="/full-stack-generator" class="nav-item active">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+    Full Stack
+  </a>
+
+  <div class="nav-label mb-2" style="margin-top:16px">Tools</div>
+  <a href="/chat-assistant" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Chat Assistant
+  </a>
+  <a href="/api-testing" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+    API Testing
+  </a>
+  <a href="/code-refactor" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    Code Refactor
+  </a>
+  <a href="/doc-generator" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    Doc Generator
+  </a>
+
+  <div class="nav-label mb-2" style="margin-top:16px">Manage</div>
+  <a href="/history" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    History
+  </a>
+  <a href="/settings" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </a>
+  <div class="sidebar-bottom">
+    <button class="theme-btn" onclick="toggleTheme()">
+      <svg class="nav-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="nav-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      Toggle Theme
+    </button>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="layout">
+  <main class="main">
+
+    <!-- Page header -->
+    <div class="page-header">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="badge badge-violet">🚀 Full Stack Generator</span>
+        <span class="badge badge-cyan">AI Powered</span>
+        <span class="badge badge-emerald">New</span>
+      </div>
+      <h1 class="page-title">Describe Your App → <span>Get Full Code</span></h1>
+      <p class="page-subtitle">Write what you want to build — AI generates complete Frontend + Backend + Database + Auth code, ready to run</p>
+    </div>
+
+    <div class="fs-grid">
+
+      <!-- ═══════════════════════════════════════════
+           LEFT: CONFIGURATION PANEL
+           ═══════════════════════════════════════════ -->
+      <div class="config-panel">
+
+        <!-- Prompt -->
+        <div class="card card-p">
+          <div class="section-label mb-3">
+            <span class="dot dot-violet dot-pulse"></span>
+            Describe Your App
+          </div>
+          <textarea id="app-prompt" class="input" rows="5" placeholder="e.g. Build a task management app where users can create projects, add tasks, set due dates, mark complete. Include user auth with login/register."></textarea>
+
+          <!-- Example prompts -->
+          <div style="margin-top:10px">
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">Quick examples:</div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <button class="prompt-example" data-prompt="Build a task management app with user authentication. Users can create projects, add tasks with due dates and priorities, mark tasks as done, and view a dashboard with progress stats.">📋 Task Manager with Auth</button>
+              <button class="prompt-example" data-prompt="Create a blog platform where users can register, write and publish blog posts with rich text, add tags/categories, leave comments, and admins can manage all content.">📝 Blog Platform</button>
+              <button class="prompt-example" data-prompt="Build an e-commerce store with product catalog, category filters, shopping cart, checkout with Stripe, order history, and admin panel for managing products and orders.">🛒 E-Commerce Store</button>
+              <button class="prompt-example" data-prompt="Create a real-time chat application where users can create rooms, send messages, see online users, upload images, and have private direct messages.">💬 Real-time Chat App</button>
+              <button class="prompt-example" data-prompt="Build a social media app with user profiles, posts with images, like and comment system, follow/unfollow users, and a personalized feed.">👤 Social Media App</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Frontend -->
+        <div class="card card-p">
+          <div class="section-label mb-3" style="color:var(--violet2)">
+            <span class="dot dot-violet"></span>
+            Frontend Framework
+          </div>
+          <div class="tech-group" id="frontend-group">
+            <button class="tech-btn active" data-group="frontend" data-val="React">React</button>
+            <button class="tech-btn" data-group="frontend" data-val="Vue 3">Vue 3</button>
+            <button class="tech-btn" data-group="frontend" data-val="Next.js">Next.js</button>
+            <button class="tech-btn" data-group="frontend" data-val="Angular">Angular</button>
+            <button class="tech-btn" data-group="frontend" data-val="Svelte">Svelte</button>
+            <button class="tech-btn" data-group="frontend" data-val="HTML/CSS/JS">HTML/JS</button>
+          </div>
+          <div style="margin-top:12px">
+            <div class="section-label mb-2" style="font-size:10px;color:var(--text-muted)">Styling</div>
+            <div class="tech-group" id="styling-group">
+              <button class="tech-btn active-cyan active" data-group="styling" data-val="Tailwind CSS">Tailwind</button>
+              <button class="tech-btn" data-group="styling" data-val="Bootstrap 5">Bootstrap</button>
+              <button class="tech-btn" data-group="styling" data-val="Material UI">Material UI</button>
+              <button class="tech-btn" data-group="styling" data-val="Plain CSS">Plain CSS</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Backend -->
+        <div class="card card-p">
+          <div class="section-label mb-3" style="color:var(--cyan)">
+            <span class="dot dot-cyan"></span>
+            Backend / API
+          </div>
+          <div class="tech-group" id="backend-group">
+            <button class="tech-btn active-cyan active" data-group="backend" data-val="Node.js + Express">Node + Express</button>
+            <button class="tech-btn" data-group="backend" data-val="Python + FastAPI">Python + FastAPI</button>
+            <button class="tech-btn" data-group="backend" data-val="Python + Django">Python + Django</button>
+          </div>
+        </div>
+
+        <!-- Database -->
+        <div class="card card-p">
+          <div class="section-label mb-3" style="color:var(--emerald)">
+            <span class="dot dot-emerald"></span>
+            Database
+          </div>
+          <div class="tech-group" id="database-group">
+            <button class="tech-btn active-emerald active" data-group="database" data-val="MongoDB">MongoDB</button>
+            <button class="tech-btn" data-group="database" data-val="PostgreSQL">PostgreSQL</button>
+            <button class="tech-btn" data-group="database" data-val="MySQL">MySQL</button>
+            <button class="tech-btn" data-group="database" data-val="SQLite">SQLite</button>
+            <button class="tech-btn" data-group="database" data-val="Firebase">Firebase</button>
+            <button class="tech-btn" data-group="database" data-val="None">No DB</button>
+          </div>
+        </div>
+
+        <!-- Auth -->
+        <div class="card card-p">
+          <div class="section-label mb-3" style="color:var(--amber)">
+            <span class="dot dot-amber"></span>
+            Authentication
+          </div>
+          <div class="tech-group" id="auth-group">
+            <button class="tech-btn active-amber active" data-group="auth" data-val="JWT">JWT Tokens</button>
+            <button class="tech-btn" data-group="auth" data-val="Sessions">Sessions</button>
+            <button class="tech-btn" data-group="auth" data-val="Firebase Auth">Firebase Auth</button>
+            <button class="tech-btn" data-group="auth" data-val="None">No Auth</button>
+          </div>
+        </div>
+
+        <!-- Stack summary + Generate button -->
+        <div class="card card-p" style="background:rgba(124,58,237,0.06);border-color:rgba(124,58,237,0.2)">
+          <div id="stack-summary" style="font-size:12px;color:var(--text-muted);margin-bottom:14px;line-height:1.8">
+            <span style="color:var(--text-head);font-weight:600">Stack:</span>
+            <span id="stack-text">React + Tailwind · Node.js + Express · MongoDB · JWT</span>
+          </div>
+          <button id="generate-btn" class="btn btn-primary w-full" style="padding:14px;font-size:15px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Generate Full Stack App
+          </button>
+          <div id="gen-status" class="status-bar hidden mt-3"></div>
+        </div>
+
+      </div><!-- end config-panel -->
+
+
+      <!-- ═══════════════════════════════════════════
+           RIGHT: OUTPUT PANEL
+           ═══════════════════════════════════════════ -->
+      <div class="card" style="overflow:hidden;min-height:600px" id="output-panel">
+
+        <!-- IDLE STATE -->
+        <div class="output-state active" id="state-idle">
+          <div class="idle-state">
+            <div class="idle-icon">🏗️</div>
+            <div style="font-size:17px;font-weight:700;color:var(--text-head);margin-bottom:8px">Your Full-Stack App Awaits</div>
+            <div style="font-size:13px;color:var(--text-muted);max-width:360px;line-height:1.6;margin-bottom:24px">
+              Configure your tech stack on the left, describe your app, and click <strong style="color:var(--violet2)">Generate</strong>. The AI will write the complete Frontend, Backend, Database, and Auth code for you.
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+              <span class="badge badge-violet">Frontend Code</span>
+              <span class="badge badge-cyan">REST API</span>
+              <span class="badge badge-emerald">DB Models</span>
+              <span class="badge badge-amber">Auth Flow</span>
+              <span class="badge badge-rose">Setup Guide</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOADING STATE -->
+        <div class="output-state" id="state-loading">
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <div style="font-size:15px;font-weight:600;color:var(--text-head)" id="loading-msg">Initializing...</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px" id="loading-sub">This may take 30-60 seconds for a complete app</div>
+            <div class="progress-steps" id="progress-steps"></div>
+          </div>
+        </div>
+
+        <!-- RESULT STATE -->
+        <div class="output-state" id="state-result">
+          <!-- Result header -->
+          <div class="result-header">
+            <div class="result-project-name">
+              <span class="dot dot-emerald dot-pulse"></span>
+              <span id="project-name-display">my-app</span>
+              <span id="file-count-badge" class="badge badge-violet" style="font-size:10px"></span>
+            </div>
+            <div class="result-actions">
+              <button id="preview-btn" class="btn btn-primary btn-sm" onclick="openPreview()" style="background:linear-gradient(135deg,#7c3aed,#06b6d4);border:none">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Preview Demo
+              </button>
+              <button id="download-btn" class="btn btn-ghost btn-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download ZIP
+              </button>
+              <button id="regenerate-btn" class="btn btn-ghost btn-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Regenerate
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="output-tabs">
+            <button class="output-tab active" data-tab="files">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;margin-right:5px;vertical-align:middle"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              Code Files
+            </button>
+            <button class="output-tab" data-tab="setup">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;margin-right:5px;vertical-align:middle"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+              Setup Guide
+            </button>
+            <button class="output-tab" data-tab="readme">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;margin-right:5px;vertical-align:middle"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              README
+            </button>
+          </div>
+
+          <!-- Tab: Files (IDE) -->
+          <div class="output-tab-content active" id="tab-files" style="padding:16px">
+            <div class="ide-wrap">
+              <!-- File tree -->
+              <div class="ide-tree" id="ide-tree"></div>
+              <!-- Code viewer -->
+              <div class="ide-code" style="display:flex;flex-direction:column">
+                <div class="ide-header">
+                  <div class="ide-filepath">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span id="current-filepath">Select a file</span>
+                  </div>
+                  <button class="ide-copy-btn" id="copy-file-btn">Copy</button>
+                </div>
+                <div style="flex:1;overflow:auto">
+                  <pre id="code-pre" style="margin:0;height:100%"><code id="code-content" class="hljs" style="background:transparent;padding:16px 20px;display:block;font-size:12.5px;line-height:1.65;color:rgba(255,255,255,0.85)">← Select a file from the tree to view its code</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: Setup -->
+          <div class="output-tab-content" id="tab-setup" style="padding:20px;display:none">
+            <div class="setup-steps" id="setup-steps-list"></div>
+            <!-- Env vars -->
+            <div id="env-section" style="margin-top:20px;display:none">
+              <div class="section-label mb-3">
+                <span class="dot dot-amber"></span>
+                Environment Variables
+              </div>
+              <div class="grid-2" style="gap:14px">
+                <div id="env-frontend-block" style="display:none">
+                  <div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px">frontend/.env</div>
+                  <pre id="env-frontend-pre" class="code-area" style="height:auto;font-size:12px;white-space:pre-wrap"></pre>
+                </div>
+                <div id="env-backend-block" style="display:none">
+                  <div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px">backend/.env</div>
+                  <pre id="env-backend-pre" class="code-area" style="height:auto;font-size:12px;white-space:pre-wrap"></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: README -->
+          <div class="output-tab-content" id="tab-readme" style="padding:20px;display:none">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+              <button id="copy-readme-btn" class="btn btn-ghost btn-sm">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy README
+              </button>
+            </div>
+            <pre id="readme-content" class="code-area" style="height:440px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-word"></pre>
+          </div>
+
+        </div><!-- end state-result -->
+
+        <!-- ERROR STATE (inside result div area) -->
+        <div class="output-state" id="state-error">
+          <div class="idle-state">
+            <div class="idle-icon" style="background:rgba(244,63,94,0.12);font-size:28px">⚠️</div>
+            <div style="font-size:16px;font-weight:700;color:var(--text-head);margin-bottom:8px">Generation Failed</div>
+            <div id="error-msg" style="font-size:13px;color:var(--rose);max-width:380px;margin-bottom:20px;line-height:1.6"></div>
+            <button id="retry-btn" class="btn btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Try Again
+            </button>
+          </div>
+        </div>
+
+      </div><!-- end output-panel -->
+
+    </div><!-- end fs-grid -->
+  </main>
+</div>
+
+<script>
+// ── App state ──────────────────────────────────────────────
+let appState = {
+  frontend: 'React',
+  styling:  'Tailwind CSS',
+  backend:  'Node.js + Express',
+  database: 'MongoDB',
+  auth:     'JWT',
+  files:    [],
+  projectName: '',
+  envFrontend: '',
+  envBackend: '',
+  setupSteps: [],
+  readme: '',
+  currentFile: null
+};
+
+// ── Sidebar toggle ──────────────────────────────────────────
+const menuBtn = document.getElementById('menu-btn');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+menuBtn.onclick = () => { sidebar.classList.toggle('open'); overlay.classList.toggle('open'); };
+overlay.onclick = () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); };
+
+// ── Tech selector buttons ───────────────────────────────────
+const colorMap = {
+  frontend: 'active',
+  styling:  'active-cyan',
+  backend:  'active-cyan',
+  database: 'active-emerald',
+  auth:     'active-amber'
+};
+
+document.querySelectorAll('.tech-btn').forEach(btn => {
+  btn.onclick = () => {
+    const group = btn.dataset.group;
+    const color = colorMap[group] || 'active';
+    document.querySelectorAll(`.tech-btn[data-group="${group}"]`).forEach(b => {
+      b.classList.remove('active', 'active-cyan', 'active-emerald', 'active-amber', 'active-rose');
+    });
+    btn.classList.add(color);
+    appState[group] = btn.dataset.val;
+    updateStackSummary();
+  };
+});
+
+function updateStackSummary() {
+  document.getElementById('stack-text').textContent =
+    `${appState.frontend} + ${appState.styling} · ${appState.backend} · ${appState.database} · ${appState.auth}`;
+}
+
+// ── Example prompts ─────────────────────────────────────────
+document.querySelectorAll('.prompt-example').forEach(btn => {
+  btn.onclick = () => { document.getElementById('app-prompt').value = btn.dataset.prompt; };
+});
+
+// ── Show state ──────────────────────────────────────────────
+function showState(name) {
+  document.querySelectorAll('.output-state').forEach(el => el.classList.remove('active'));
+  document.getElementById('state-' + name).classList.add('active');
+}
+
+// ── Progress steps ──────────────────────────────────────────
+const STEPS = [
+  'Analyzing your app requirements',
+  'Designing the architecture',
+  'Writing frontend components',
+  'Building backend API routes',
+  'Setting up database models',
+  'Implementing authentication',
+  'Configuring environment & deps',
+  'Writing documentation'
+];
+
+let progressTimer = null;
+let progressIdx = 0;
+
+function startProgress() {
+  progressIdx = 0;
+  const container = document.getElementById('progress-steps');
+  container.innerHTML = STEPS.map((s, i) =>
+    `<div class="progress-step ${i === 0 ? 'active' : 'pending'}" id="pstep-${i}">
+      <div class="progress-step-dot"></div>
+      <span>${s}...</span>
+    </div>`
+  ).join('');
+
+  document.getElementById('loading-msg').textContent = STEPS[0] + '...';
+
+  progressTimer = setInterval(() => {
+    if (progressIdx < STEPS.length - 1) {
+      const prev = document.getElementById('pstep-' + progressIdx);
+      if (prev) { prev.className = 'progress-step done'; prev.querySelector('span').textContent = STEPS[progressIdx] + ' ✓'; }
+      progressIdx++;
+      const curr = document.getElementById('pstep-' + progressIdx);
+      if (curr) curr.className = 'progress-step active';
+      document.getElementById('loading-msg').textContent = STEPS[progressIdx] + '...';
+    }
+  }, 3500);
+}
+
+function stopProgress() {
+  if (progressTimer) { clearInterval(progressTimer); progressTimer = null; }
+}
+
+// ── File tree builder ───────────────────────────────────────
+function getFileIcon(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  const icons = {
+    js: '🟡', jsx: '⚛️', ts: '🔷', tsx: '⚛️',
+    vue: '🟢', svelte: '🟠', html: '🟠', css: '🔵',
+    scss: '🔵', json: '📋', py: '🐍', md: '📄',
+    env: '⚙️', example: '⚙️', gitignore: '🚫',
+    txt: '📄', yml: '⚙️', yaml: '⚙️', sh: '💻'
+  };
+  return `<span style="font-size:11px">${icons[ext] || '📄'}</span>`;
+}
+
+function buildTree(files) {
+  const tree = {};
+  files.forEach(file => {
+    const parts = file.path.split('/');
+    let node = tree;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (!node[parts[i]]) node[parts[i]] = { _dir: true, _children: {} };
+      node = node[parts[i]]._children;
+    }
+    node[parts[parts.length - 1]] = { _dir: false, _file: file };
+  });
+  return tree;
+}
+
+function renderTree(node, depth) {
+  const entries = Object.entries(node).sort(([, a], [, b]) => {
+    if (a._dir && !b._dir) return -1;
+    if (!a._dir && b._dir) return 1;
+    return 0;
+  });
+  let html = '';
+  entries.forEach(([name, item]) => {
+    const indent = depth * 14 + 8;
+    if (item._dir) {
+      html += `<div class="tree-dir" id="dir-${name.replace(/\W/g,'_')}">
+        <div class="tree-dir-label" style="padding-left:${indent}px" onclick="this.parentElement.classList.toggle('collapsed')">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          <span style="font-size:11px">📁</span>
+          <span>${name}</span>
+        </div>
+        <div class="tree-children">${renderTree(item._children, depth + 1)}</div>
+      </div>`;
+    } else {
+      html += `<div class="tree-file" data-path="${item._file.path}" style="padding-left:${indent + 14}px" onclick="selectFile('${item._file.path.replace(/'/g,"\\'")}')">
+        ${getFileIcon(name)} ${name}
+      </div>`;
+    }
+  });
+  return html;
+}
+
+function selectFile(path) {
+  document.querySelectorAll('.tree-file').forEach(el => el.classList.remove('selected'));
+  const el = document.querySelector(`.tree-file[data-path="${path}"]`);
+  if (el) el.classList.add('selected');
+
+  const file = appState.files.find(f => f.path === path);
+  if (!file) return;
+
+  appState.currentFile = file;
+  document.getElementById('current-filepath').textContent = file.path;
+
+  const codeEl = document.getElementById('code-content');
+  const lang = file.language || guessLang(file.path);
+  codeEl.className = `language-${lang}`;
+  codeEl.textContent = file.content;
+  if (window.hljs) hljs.highlightElement(codeEl);
+}
+
+function guessLang(path) {
+  const ext = path.split('.').pop().toLowerCase();
+  const map = { jsx:'javascript', tsx:'typescript', ts:'typescript', vue:'xml', svelte:'xml', py:'python', md:'markdown', json:'json', html:'html', css:'css', sh:'bash', yml:'yaml', yaml:'yaml' };
+  return map[ext] || ext || 'plaintext';
+}
+
+// ── Output tabs ─────────────────────────────────────────────
+document.querySelectorAll('.output-tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.output-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.output-tab-content').forEach(c => c.style.display = 'none');
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).style.display = 'block';
+  };
+});
+
+// ── Setup steps renderer ────────────────────────────────────
+function renderSetupSteps(steps) {
+  const colors = ['dot-violet','dot-cyan','dot-emerald','dot-amber','dot-rose'];
+  return steps.map((s, i) => `
+    <div class="setup-step fade-in">
+      <div class="setup-step-num">${s.step || i+1}</div>
+      <div class="setup-step-content">
+        <div class="setup-step-title">${s.title}</div>
+        <div class="setup-step-cmds">
+          ${(s.commands || []).map(cmd =>
+            `<div class="setup-cmd" onclick="copyText('${cmd.replace(/'/g,"\\'")}',this)">
+              <span>${cmd}</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </div>`
+          ).join('')}
+        </div>
+        ${s.note ? `<div class="setup-step-note">${s.note}</div>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+// ── Copy helper ──────────────────────────────────────────────
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).catch(() => {});
+  if (btn) {
+    const orig = btn.innerHTML;
+    btn.innerHTML = `<span style="color:var(--emerald)">✓ Copied!</span>`;
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  }
+}
+
+// ── Main generate function ───────────────────────────────────
+document.getElementById('generate-btn').onclick = generateApp;
+document.getElementById('retry-btn').onclick    = generateApp;
+document.getElementById('regenerate-btn').onclick = generateApp;
+
+async function generateApp() {
+  const prompt = document.getElementById('app-prompt').value.trim();
+  if (!prompt) {
+    const s = document.getElementById('gen-status');
+    s.textContent = 'Please describe your app first';
+    s.className = 'status-bar error';
+    s.classList.remove('hidden');
+    return;
+  }
+  document.getElementById('gen-status').classList.add('hidden');
+
+  showState('loading');
+  startProgress();
+
+  try {
+    const apiKey = localStorage.getItem('gemini-api-key');
+    const res = await fetch('/api/full-stack/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(apiKey && { 'x-api-key': apiKey }) },
+      body: JSON.stringify({
+        prompt,
+        frontend: appState.frontend,
+        styling:  appState.styling,
+        backend:  appState.backend,
+        database: appState.database,
+        auth:     appState.auth
+      })
+    });
+
+    const data = await res.json();
+    stopProgress();
+
+    if (!data.success || !data.files) {
+      throw new Error(data.error || 'Generation failed. Please try again.');
+    }
+
+    // Store results
+    appState.files       = data.files || [];
+    appState.projectName = data.projectName || 'my-app';
+    appState.envFrontend = data.envFrontend || '';
+    appState.envBackend  = data.envBackend  || '';
+    appState.setupSteps  = data.setupSteps  || [];
+    appState.readme      = data.readme      || '';
+
+    renderResult();
+
+  } catch (err) {
+    stopProgress();
+    document.getElementById('error-msg').textContent = err.message;
+    showState('error');
+  }
+}
+
+function renderResult() {
+  // Header
+  document.getElementById('project-name-display').textContent = appState.projectName;
+  document.getElementById('file-count-badge').textContent = appState.files.length + ' files';
+
+  // File tree
+  const tree = buildTree(appState.files);
+  document.getElementById('ide-tree').innerHTML = renderTree(tree, 0);
+
+  // Auto-select first file
+  if (appState.files.length > 0) {
+    selectFile(appState.files[0].path);
+  }
+
+  // Setup steps
+  document.getElementById('setup-steps-list').innerHTML =
+    appState.setupSteps.length ? renderSetupSteps(appState.setupSteps) : '<p class="text-muted">No setup steps provided</p>';
+
+  // Env vars
+  const envSection = document.getElementById('env-section');
+  if (appState.envFrontend || appState.envBackend) {
+    envSection.style.display = 'block';
+    if (appState.envFrontend) {
+      document.getElementById('env-frontend-block').style.display = 'block';
+      document.getElementById('env-frontend-pre').textContent = appState.envFrontend;
+    }
+    if (appState.envBackend) {
+      document.getElementById('env-backend-block').style.display = 'block';
+      document.getElementById('env-backend-pre').textContent = appState.envBackend;
+    }
+  }
+
+  // README
+  document.getElementById('readme-content').textContent = appState.readme || '# ' + appState.projectName + '\n\nGenerated by AI UI Developer Agent';
+
+  showState('result');
+  saveToHistory();
+}
+
+function saveToHistory() {
+  try {
+    const history = JSON.parse(localStorage.getItem('fs-history') || '[]');
+    const entry = {
+      id: Date.now(),
+      date: new Date().toISOString(),
+      projectName: appState.projectName,
+      description: appState.description || '',
+      files: appState.files,
+      setupSteps: appState.setupSteps,
+      envFrontend: appState.envFrontend,
+      envBackend: appState.envBackend,
+      readme: appState.readme,
+      prompt: document.getElementById('prompt-input').value.trim()
+    };
+    history.unshift(entry);
+    // Keep last 50 projects
+    if (history.length > 50) history.length = 50;
+    localStorage.setItem('fs-history', JSON.stringify(history));
+  } catch (_) {}
+}
+
+// ── Copy current file ────────────────────────────────────────
+document.getElementById('copy-file-btn').onclick = () => {
+  if (!appState.currentFile) return;
+  navigator.clipboard.writeText(appState.currentFile.content);
+  const btn = document.getElementById('copy-file-btn');
+  btn.textContent = '✓ Copied!';
+  setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+};
+
+// ── Copy README ──────────────────────────────────────────────
+document.getElementById('copy-readme-btn').onclick = () => {
+  navigator.clipboard.writeText(appState.readme || '');
+  const btn = document.getElementById('copy-readme-btn');
+  btn.textContent = '✓ Copied!';
+  setTimeout(() => { btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy README'; }, 2000);
+};
+
+// ── Download ZIP ─────────────────────────────────────────────
+document.getElementById('download-btn').onclick = async () => {
+  if (!appState.files.length || typeof JSZip === 'undefined') {
+    alert('JSZip not loaded. Please check your internet connection.');
+    return;
+  }
+  const btn = document.getElementById('download-btn');
+  btn.disabled = true;
+  btn.textContent = 'Preparing...';
+
+  try {
+    const zip = new JSZip();
+    const root = zip.folder(appState.projectName);
+
+    // Add generated files
+    appState.files.forEach(file => {
+      const parts = file.path.split('/');
+      let folder = root;
+      for (let i = 0; i < parts.length - 1; i++) {
+        folder = folder.folder(parts[i]);
+      }
+      folder.file(parts[parts.length - 1], file.content || '');
+    });
+
+    // Add .env.example files
+    if (appState.envFrontend) {
+      let feFolder = root;
+      try { feFolder = root.folder('frontend'); } catch(e) {}
+      feFolder.file('.env.example', appState.envFrontend);
+    }
+    if (appState.envBackend) {
+      let beFolder = root;
+      try { beFolder = root.folder('backend'); } catch(e) {}
+      beFolder.file('.env.example', appState.envBackend);
+    }
+
+    // Add README if not already in files
+    const hasReadme = appState.files.some(f => f.path.toLowerCase().includes('readme'));
+    if (!hasReadme && appState.readme) {
+      root.file('README.md', appState.readme);
+    }
+
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const url  = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = appState.projectName + '.zip';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch(e) {
+    alert('Download failed: ' + e.message);
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download ZIP';
+};
+
+// ── Preview Demo ──────────────────────────────────────────────
+let previewDevice = 'desktop';
+
+function openPreview() {
+  if (!appState.files.length) return;
+  document.getElementById('preview-title').textContent = appState.projectName + ' — Live Preview';
+  document.getElementById('preview-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  loadPreview();
+}
+
+function closePreview() {
+  document.getElementById('preview-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function refreshPreview() { loadPreview(); }
+
+function setDevice(d) {
+  previewDevice = d;
+  const wrap = document.getElementById('preview-frame-wrap');
+  wrap.className = 'preview-frame-wrap' + (d !== 'desktop' ? ' ' + d : '');
+  ['desktop','tablet','mobile'].forEach(x => {
+    document.getElementById('dev-' + x).classList.toggle('active', x === d);
+  });
+}
+
+function loadPreview() {
+  const iframe = document.getElementById('preview-iframe');
+  iframe.srcdoc = buildPreviewHtml();
+}
+
+function buildPreviewHtml() {
+  const files = appState.files;
+  const feFiles = files.filter(f => !f.path.startsWith('backend') && !/\.(py|rb|java|go|rs|sh|prisma)$/.test(f.path));
+
+  const indexHtml = feFiles.find(f => /index\.html$/.test(f.path));
+  const appJsx    = feFiles.find(f => /\/App\.(jsx?|tsx?)$/.test(f.path)) || feFiles.find(f => /App\.(jsx?|tsx?)$/.test(f.path));
+  const cssFiles  = feFiles.filter(f => /\.css$/.test(f.path));
+  const jsxFiles  = feFiles.filter(f => /\.(jsx?|tsx?)$/.test(f.path) && !/\/(main|index|vite\.config)\.(jsx?|tsx?)$/.test(f.path));
+
+  const isReact = feFiles.some(f => /from ['"]react['"]/.test(f.content||''));
+  const cssContent = cssFiles.map(f => f.content||'').join('\n');
+
+  // ── Plain HTML app: render directly ──────────────────────
+  if (!isReact && indexHtml) {
+    return (indexHtml.content||'').replace('</body>',
+      '<div style="position:fixed;bottom:10px;right:10px;background:rgba(124,58,237,0.9);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px;z-index:9999;pointer-events:none">🔍 Live Preview</div></body>');
+  }
+
+  // ── Strip all imports (single-line AND multi-line) ────────
+  function stripImports(code) {
+    // multi-line: import { \n  X\n} from '...'
+    code = code.replace(/import\s+type[^;]+;?\n?/g, '');
+    code = code.replace(/import\s*\{[\s\S]*?\}\s*from\s*['"][^'"]+['"]\s*;?\n?/g, '');
+    code = code.replace(/import\s+\w+\s*,\s*\{[\s\S]*?\}\s*from\s*['"][^'"]+['"]\s*;?\n?/g, '');
+    // single-line default/namespace imports
+    code = code.replace(/^import\s+[\w*{][^'"]*from\s*['"][^'"]+['"]\s*;?\n?/gm, '');
+    // side-effect imports
+    code = code.replace(/^import\s*['"][^'"]+['"]\s*;?\n?/gm, '');
+    // require()
+    code = code.replace(/const\s+\{[^}]+\}\s*=\s*require\(['"][^'"]+['"]\)\s*;?\n?/g, '');
+    code = code.replace(/const\s+\w+\s*=\s*require\(['"][^'"]+['"]\)\s*;?\n?/g, '');
+    return code;
+  }
+
+  // ── Fix exports so component lands on window ─────────────
+  function fixExports(code, name) {
+    // export default function Name → function Name + register
+    code = code.replace(/export\s+default\s+function\s+(\w+)/, (_, n) => `function ${n}`);
+    code = code.replace(/export\s+default\s+class\s+(\w+)/,   (_, n) => `class ${n}`);
+    // export default ArrowVar; → keep the var, register it
+    code = code.replace(/export\s+default\s+(\w+)\s*;?$/m,    (_, n) => `window['${name}'] = typeof ${n}!=='undefined' ? ${n} : null;`);
+    // export default () => ...  or  export default function() {
+    code = code.replace(/export\s+default\s+/,                `window['${name}'] = `);
+    // named exports
+    code = code.replace(/export\s+(async\s+)?function\s+(\w+)/g, (_, a, n) => `${a||''}function ${n}`);
+    code = code.replace(/export\s+const\s+/g,   'const ');
+    code = code.replace(/export\s+class\s+/g,   'class ');
+    code = code.replace(/export\s+\{[^}]*\}\s*;?/g, '');
+    // append self-register for the main name
+    code += `\ntry{ if(typeof ${name}!=='undefined' && !window['${name}']) window['${name}']=${name}; }catch(_){}`;
+    return code;
+  }
+
+  // ── Sort: parents before children (App first) ────────────
+  const sorted = [...jsxFiles].sort((a, b) => {
+    const aIsApp = /App\.(jsx?|tsx?)$/.test(a.path);
+    const bIsApp = /App\.(jsx?|tsx?)$/.test(b.path);
+    return aIsApp ? -1 : bIsApp ? 1 : 0;
+  });
+
+  // ── Build one <script type="text/babel"> per component ───
+  const componentScripts = sorted.map(f => {
+    const name = f.path.split('/').pop().replace(/\.(jsx?|tsx?)$/, '');
+    let code = stripImports(f.content || '');
+    code = fixExports(code, name);
+    // Escape <\/script> inside template literals
+    code = code.replace(/<\/script>/gi, '<\\/script>');
+    return `<script type="text/babel" data-presets="react,typescript">
+(function(){
+/* React hook aliases — available after import stripping */
+const {useState,useEffect,useCallback,useMemo,useRef,useContext,useReducer,
+  createContext,memo,forwardRef,Fragment,Suspense,useId,useTransition,
+  useDeferredValue,useLayoutEffect,Children,cloneElement,isValidElement} = React;
+try {
+${code}
+} catch(e){ console.warn('[Preview:${name}]', e.message);
+  window['${name}'] = () => React.createElement('div',{style:{padding:'12px 16px',background:'#fef3c7',border:'1px solid #f59e0b',borderRadius:'8px',fontSize:'13px',color:'#92400e',fontFamily:'system-ui'}},'⚠ ${name}: '+e.message);
+}
+})();
+<\/script>`;
+  }).join('\n');
+
+  const rootName = appJsx ? appJsx.path.split('/').pop().replace(/\.(jsx?|tsx?)$/,'') : 'App';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${appState.projectName} — Preview</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"><\/script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"><\/script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"><\/script>
+<script src="https://cdn.tailwindcss.com"><\/script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter',system-ui,sans-serif}@keyframes spin{to{transform:rotate(360deg)}}${cssContent}</style>
+<script>
+/* ── React hooks as globals (so stripped imports still work) ── */
+const {
+  useState,useEffect,useCallback,useMemo,useRef,useContext,useReducer,
+  createContext,memo,forwardRef,Fragment,Suspense,lazy,
+  Children,cloneElement,isValidElement,
+  useId,useTransition,useDeferredValue,useLayoutEffect,useImperativeHandle
+} = React;
+
+/* ── Preview Stubs ── */
+const _demoData = {
+  posts:[{id:1,title:'Hello World',body:'First post content',author:'Demo User',createdAt:'2024-01-01',tags:['react','demo'],likes:12,comments:3},
+         {id:2,title:'Getting Started',body:'Second post content',author:'Jane Doe',createdAt:'2024-01-02',tags:['tutorial'],likes:8,comments:1}],
+  todos:[{id:1,title:'Build something awesome',completed:false,priority:'high',dueDate:'2024-12-31'},
+         {id:2,title:'Learn React',completed:true,priority:'medium',dueDate:'2024-01-01'}],
+  products:[{id:1,name:'Product A',price:29.99,image:'',category:'Electronics',stock:10,rating:4.5},
+            {id:2,name:'Product B',price:49.99,image:'',category:'Books',stock:5,rating:4.2}],
+  users:[{id:1,name:'Demo User',email:'demo@example.com',role:'admin',avatar:'',createdAt:'2024-01-01'},
+         {id:2,name:'Jane Doe',email:'jane@example.com',role:'user',avatar:'',createdAt:'2024-01-02'}],
+  comments:[{id:1,body:'Great post!',author:'Jane',postId:1},{id:2,body:'Thanks!',author:'Demo',postId:1}],
+  categories:[{id:1,name:'Technology',slug:'tech'},{id:2,name:'Design',slug:'design'}],
+  items:[{id:1,name:'Item 1',value:100},{id:2,name:'Item 2',value:200}],
+};
+const _mock = (d={}) => Promise.resolve({data:d,status:200,headers:{'content-type':'application/json'},ok:true});
+const _smartMock = (u='') => {
+  const k = Object.keys(_demoData).find(k => u.toLowerCase().includes(k.replace(/s$/,'')));
+  return _mock(k ? {[k]:_demoData[k],[k.replace(/s$/,'')+'s']:_demoData[k],data:_demoData[k],items:_demoData[k],results:_demoData[k],total:_demoData[k].length,success:true,message:'ok'} : {data:[],items:[],total:0,success:true,message:'ok'});
+};
+window.axios = {
+  get:(u)=>_smartMock(u),
+  post:(u,d)=>_mock({...d,id:Date.now(),token:'preview-jwt-token',user:{id:1,name:'Demo User',email:d?.email||'demo@example.com',role:'admin'},success:true,message:'ok'}),
+  put:(u,d)=>_mock({...d,id:d?.id||1,updated:true,success:true}),
+  delete:(u)=>_mock({deleted:true,success:true}),
+  patch:(u,d)=>_mock({...d,updated:true,success:true}),
+  create:()=>window.axios,
+  interceptors:{request:{use:()=>0,eject:()=>{}},response:{use:()=>0,eject:()=>{}}},
+  defaults:{baseURL:'',headers:{common:{},Authorization:''}}
+};
+/* Router stubs — render first Route's element */
+window.BrowserRouter=({children})=>children;
+window.HashRouter=({children})=>children;
+window.MemoryRouter=({children})=>children;
+window.Router=({children})=>children;
+window.Routes=({children})=>{
+  const arr=React.Children.toArray(children);
+  const home=arr.find(c=>c.props&&(c.props.path==='/'||c.props.index))||arr[0];
+  return home?home.props.element||home:null;
+};
+window.Route=({element})=>element||null;
+window.Link=({to,children,...p})=>React.createElement('a',{href:'#',onClick:e=>e.preventDefault(),...p},children);
+window.NavLink=({to,children,...p})=>React.createElement('a',{href:'#',onClick:e=>e.preventDefault(),...p},children);
+window.Navigate=()=>null;
+window.Outlet=()=>React.createElement('div',{style:{padding:'16px',color:'#94a3b8',fontSize:'13px'}},'[Nested route]');
+window.useNavigate=()=>(p)=>{};
+window.useParams=()=>({id:'1',slug:'demo',username:'demo-user'});
+window.useLocation=()=>({pathname:'/',search:'',hash:'',state:{}});
+window.useSearchParams=()=>[new URLSearchParams(),()=>{}];
+window.useMatch=()=>null;
+/* Context / State stubs */
+const _user={id:1,name:'Demo User',email:'demo@example.com',avatar:'',role:'admin'};
+window.AuthContext=React.createContext({user:_user,isAuthenticated:true,isLoading:false,login:()=>{},logout:()=>{},register:()=>{}});
+window.useAuth=()=>({user:_user,isAuthenticated:true,isLoading:false,login:async()=>({token:'x'}),logout:()=>{}});
+window.ThemeContext=React.createContext({theme:'light',isDark:false,toggleTheme:()=>{}});
+window.useTheme=()=>({theme:'light',isDark:false,toggleTheme:()=>{}});
+window.useDispatch=()=>()=>{};
+window.useSelector=(fn)=>{try{return fn({auth:{user:_user,isAuthenticated:true},posts:[],todos:[],products:[],cart:[],items:[]});}catch{return null;}};
+window.configureStore=()=>({getState:()=>({}),dispatch:()=>{},subscribe:()=>()=>{}});
+window.createSlice=({name,initialState})=>({reducer:s=>s||initialState,actions:{}});
+window.createAsyncThunk=(t,fn)=>Object.assign(fn,{pending:t+'/pending',fulfilled:t+'/fulfilled',rejected:t+'/rejected'});
+/* Toast / UI lib stubs */
+window.toast={success:console.log,error:console.error,info:console.info,warning:console.warn};
+window.Toaster=()=>null;
+window.Toastify=window.toast;
+<\/script>
+</head>
+<body>
+<div id="root" style="min-height:100vh">
+  <div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:16px;color:#64748b">
+    <div style="width:36px;height:36px;border:3px solid #e2e8f0;border-top-color:#7c3aed;border-radius:50%;animation:spin 0.8s linear infinite"></div>
+    <div style="font-size:14px;font-family:system-ui">Loading preview…</div>
+  </div>
+</div>
+
+${componentScripts}
+
+<script type="text/babel" data-presets="react,typescript">
+(function(){
+  /* ── ErrorBoundary: catches render errors so we never show blank screen ── */
+  class ErrorBoundary extends React.Component {
+    constructor(p){ super(p); this.state={err:null}; }
+    static getDerivedStateFromError(e){ return {err:e}; }
+    componentDidCatch(e,i){ console.warn('[Preview ErrorBoundary]',e.message,i.componentStack); }
+    render(){
+      if(this.state.err){
+        const e=this.state.err;
+        return React.createElement('div',{style:{minHeight:'100vh',background:'linear-gradient(135deg,#0f172a,#1e1b4b)',display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',gap:'16px',color:'#fff',fontFamily:'Inter,system-ui',padding:'40px',textAlign:'center'}},
+          React.createElement('div',{style:{fontSize:'48px'}},'🚀'),
+          React.createElement('h1',{style:{fontSize:'28px',fontWeight:'800',background:'linear-gradient(135deg,#a78bfa,#38bdf8)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',marginBottom:'4px'}},'${appState.projectName}'),
+          React.createElement('p',{style:{color:'#94a3b8',fontSize:'14px',maxWidth:'400px',lineHeight:'1.6',marginBottom:'8px'}},'Preview requires a local dev environment to run fully.'),
+          React.createElement('div',{style:{background:'rgba(239,68,68,0.15)',border:'1px solid rgba(239,68,68,0.4)',borderRadius:'10px',padding:'12px 20px',fontSize:'12px',color:'#fca5a5',maxWidth:'480px',textAlign:'left',fontFamily:'monospace'}},e.message),
+          React.createElement('p',{style:{color:'#475569',fontSize:'12px',marginTop:'8px'}},'Download ZIP → npm install → npm run dev')
+        );
+      }
+      return this.props.children;
+    }
+  }
+
+  try {
+    const names = ['${rootName}','App','Application','Root','Home','Main','Index'];
+    let Comp = null;
+    for(const n of names){ if(typeof window[n]==='function'){Comp=window[n];break;} }
+
+    if(!Comp){
+      const stack = ${JSON.stringify(appState.files.slice(0,8).map(f=>f.path.split('/').pop()).filter(Boolean))};
+      Comp = () => React.createElement('div',{style:{minHeight:'100vh',background:'linear-gradient(135deg,#0f172a,#1e1b4b)',display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',gap:'20px',color:'#fff',fontFamily:'Inter,system-ui',padding:'40px',textAlign:'center'}},
+        React.createElement('div',{style:{fontSize:'56px',marginBottom:'4px'}},'🚀'),
+        React.createElement('h1',{style:{fontSize:'32px',fontWeight:'800',background:'linear-gradient(135deg,#a78bfa,#38bdf8)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent'}},'${appState.projectName}'),
+        React.createElement('p',{style:{color:'#94a3b8',fontSize:'15px',maxWidth:'420px',lineHeight:'1.6'}},'Generated by AI UI Developer Agent — run locally to see the full interactive app'),
+        React.createElement('div',{style:{display:'flex',gap:'8px',flexWrap:'wrap',justifyContent:'center',marginTop:'8px'}},
+          stack.map(t=>React.createElement('span',{key:t,style:{background:'rgba(167,139,250,0.15)',border:'1px solid rgba(167,139,250,0.3)',padding:'4px 14px',borderRadius:'20px',fontSize:'12px',color:'#a78bfa'}},t))
+        ),
+        React.createElement('p',{style:{color:'#475569',fontSize:'12px',marginTop:'12px'}},'Download ZIP → npm install → npm run dev')
+      );
+    }
+
+    const Wrap = () =>
+      React.createElement(window.AuthContext.Provider,
+        {value:{user:{id:1,name:'Demo User',email:'demo@example.com',role:'admin'},isAuthenticated:true,isLoading:false,login:async()=>({token:'preview-jwt',user:{id:1}}),logout:()=>{},register:async()=>({})}},
+        React.createElement(window.BrowserRouter,null,
+          React.createElement(ErrorBoundary,null,React.createElement(Comp))
+        )
+      );
+
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(Wrap));
+  } catch(err) {
+    document.getElementById('root').innerHTML =
+      '<div style="padding:32px;font-family:Inter,system-ui;min-height:100vh;background:linear-gradient(135deg,#0f172a,#1e1b4b);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;color:#fff;text-align:center">'
+      +'<div style="font-size:48px">🚀</div>'
+      +'<h1 style="font-size:24px;font-weight:800;background:linear-gradient(135deg,#a78bfa,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent">${appState.projectName}</h1>'
+      +'<p style="color:#94a3b8;font-size:14px;max-width:380px;line-height:1.6">Preview requires a local dev environment. Download ZIP and run locally.</p>'
+      +'<code style="background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.4);border-radius:8px;padding:10px 16px;font-size:11px;color:#fca5a5;max-width:480px;word-break:break-all">'+err.message+'</code>'
+      +'<p style="color:#475569;font-size:12px">npm install && npm run dev</p>'
+      +'</div>';
+  }
+})();
+<\/script>
+
+<div style="position:fixed;bottom:12px;right:12px;background:rgba(124,58,237,0.92);backdrop-filter:blur(8px);color:#fff;font-size:11px;padding:5px 14px;border-radius:20px;z-index:9999;pointer-events:none;font-family:system-ui;box-shadow:0 4px 12px rgba(124,58,237,0.4)">🔍 Live Preview — API mocked</div>
+</body>
+</html>`;
+}
+
+// Close modal on Escape key
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closePreview(); });
+</script>
+</body>
+</html>

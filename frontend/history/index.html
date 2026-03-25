@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>History — AI UI Developer Agent</title>
+  <script>(function(){var t=localStorage.getItem('ai-ui-agent-theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script src="/scripts/theme.js" defer></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    .history-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+    .history-card {
+      background:var(--surface); border:1px solid var(--border); border-radius:14px;
+      padding:18px; cursor:pointer; transition:all 0.22s; position:relative;
+    }
+    .history-card:hover { border-color:rgba(124,58,237,0.35); transform:translateY(-3px); box-shadow:0 12px 40px rgba(0,0,0,0.2); }
+    .hcard-header { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px; }
+    .hcard-name { font-size:14px; font-weight:700; color:var(--text-head); word-break:break-word; }
+    .hcard-date { font-size:11px; color:var(--text-muted); white-space:nowrap; flex-shrink:0; }
+    .hcard-desc { font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:12px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .hcard-stack { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:12px; }
+    .hcard-footer { display:flex; align-items:center; justify-content:space-between; }
+    .hcard-del { padding:4px 8px; border-radius:6px; border:1px solid rgba(244,63,94,0.3); background:transparent; color:var(--rose); font-size:11px; cursor:pointer; transition:all 0.15s; font-family:inherit; }
+    .hcard-del:hover { background:rgba(244,63,94,0.1); }
+
+    /* Modal */
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:300; display:flex; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(4px); }
+    .modal { background:var(--bg2); border:1px solid var(--border); border-radius:18px; width:100%; max-width:1000px; max-height:90vh; display:flex; flex-direction:column; overflow:hidden; }
+    .modal-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+    .modal-close { width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:var(--surface); cursor:pointer; color:var(--text); display:flex; align-items:center; justify-content:center; }
+    .modal-body { display:flex; flex:1; overflow:hidden; }
+    .modal-tree { width:200px; flex-shrink:0; border-right:1px solid var(--border); background:var(--input-bg); overflow-y:auto; padding:8px 0; }
+    .modal-code { flex:1; overflow:auto; background:#1a1a2e; }
+    .modal-code pre { margin:0; } .modal-code pre code { background:transparent!important; padding:16px 20px!important; font-size:12px!important; display:block; }
+    .modal-footer { padding:12px 16px; border-top:1px solid var(--border); display:flex; gap:8px; flex-shrink:0; }
+
+    .mtree-file { display:flex; align-items:center; gap:6px; padding:5px 10px; cursor:pointer; font-size:12px; color:var(--text-soft); border-radius:4px; margin:1px 4px; transition:all 0.15s; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .mtree-file:hover { background:var(--surface-hover); color:var(--text-head); }
+    .mtree-file.selected { background:rgba(124,58,237,0.15); color:var(--violet2); }
+    .mtree-dir { font-size:11px; font-weight:700; color:var(--text-muted); padding:8px 10px 3px; text-transform:uppercase; letter-spacing:0.05em; }
+  </style>
+</head>
+<body>
+<div class="page-bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+
+<header class="mobile-header">
+  <a href="/" class="mobile-logo"><div class="mobile-logo-icon">✦</div>AI UI Agent</a>
+  <div style="display:flex;gap:8px">
+    <button class="hamburger-btn" onclick="toggleTheme()">
+      <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button class="hamburger-btn" id="menu-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  </div>
+</header>
+<div class="mobile-overlay" id="overlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <a href="/" class="sidebar-logo"><div class="sidebar-logo-icon">✦</div><div class="sidebar-logo-text">AI UI Agent<span>Developer Tools</span></div></a>
+  <div class="nav-label mb-2">Build</div>
+  <a href="/" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+  <a href="/figma-import" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4"/><path d="M12 2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4"/><path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/><path d="M8 10H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2z"/><path d="M12 18v4"/></svg>Figma Import</a>
+  <a href="/code-generator" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code Generator</a>
+  <a href="/full-stack-generator" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>Full Stack</a>
+  <a href="/code-refactor" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Code Refactor</a>
+  <div style="height:1px;background:var(--border);margin:10px 4px 12px"></div>
+  <div class="nav-label mb-2">Tools</div>
+  <a href="/chat-assistant" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat Assistant</a>
+  <a href="/api-testing" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>API Testing</a>
+  <a href="/doc-generator" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Doc Generator</a>
+  <div style="height:1px;background:var(--border);margin:10px 4px 12px"></div>
+  <div class="nav-label mb-2">Manage</div>
+  <a href="/history" class="nav-item active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>History</a>
+  <a href="/settings" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Settings</a>
+  <div class="sidebar-bottom">
+    <button class="theme-btn" onclick="toggleTheme()">
+      <svg class="nav-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="nav-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      Toggle Theme
+    </button>
+  </div>
+</aside>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div style="font-size:15px;font-weight:700;color:var(--text-head)" id="modal-title">Project</div>
+        <div style="font-size:12px;color:var(--text-muted)" id="modal-meta"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button id="modal-dl-btn" class="btn btn-ghost btn-sm">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>ZIP
+        </button>
+        <button class="modal-close" onclick="closeModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tree" id="modal-tree"></div>
+      <div class="modal-code">
+        <div style="padding:8px 14px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,0.2)">
+          <span style="font-size:11px;color:rgba(255,255,255,0.5);font-family:monospace" id="modal-filepath">Select a file</span>
+          <button onclick="copyModalCode()" style="padding:3px 10px;border-radius:5px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7);font-size:11px;cursor:pointer;font-family:inherit" id="modal-copy">Copy</button>
+        </div>
+        <pre style="margin:0;height:100%"><code id="modal-code-el" style="background:transparent!important;padding:16px!important;font-size:12px!important;display:block;min-height:400px">← Select a file</code></pre>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div style="font-size:12px;color:var(--text-muted)" id="modal-desc"></div>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+<main class="main">
+  <div class="page-header">
+    <div class="flex items-center gap-3 mb-3">
+      <span class="badge badge-violet">🕐 History</span>
+      <span id="count-badge" class="badge badge-cyan" style="display:none"></span>
+    </div>
+    <h1 class="page-title">Generated <span>Projects</span></h1>
+    <p class="page-subtitle">All your Full Stack Generator projects — click to view files, re-download as ZIP</p>
+  </div>
+
+  <!-- Actions bar -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+    <input type="text" id="search" class="input" placeholder="Search projects..." style="width:280px;font-size:13px">
+    <button id="clear-all-btn" class="btn btn-ghost btn-sm" style="color:var(--rose);border-color:rgba(244,63,94,0.3)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      Clear All
+    </button>
+  </div>
+
+  <!-- Grid -->
+  <div id="history-grid" class="history-grid"></div>
+
+  <!-- Empty state -->
+  <div id="empty-state" style="display:none;text-align:center;padding:80px 40px">
+    <div style="width:64px;height:64px;border-radius:18px;background:rgba(124,58,237,0.1);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px">🕐</div>
+    <div style="font-size:16px;font-weight:700;color:var(--text-head);margin-bottom:8px">No projects yet</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:20px">Generate your first full-stack app to see it here</div>
+    <a href="/full-stack-generator" class="btn btn-primary">Go to Full Stack Generator</a>
+  </div>
+</main>
+</div>
+
+<script>
+const menuBtn=document.getElementById('menu-btn'),sidebar=document.getElementById('sidebar'),overlay=document.getElementById('overlay');
+menuBtn.onclick=()=>{sidebar.classList.toggle('open');overlay.classList.toggle('open')};
+overlay.onclick=()=>{sidebar.classList.remove('open');overlay.classList.remove('open')};
+
+let history = [];
+let modalProject = null;
+let modalFile = null;
+
+function loadHistory() {
+  try { history = JSON.parse(localStorage.getItem('fs-history') || '[]'); } catch(e) { history = []; }
+}
+
+function saveHistory() { localStorage.setItem('fs-history', JSON.stringify(history)); }
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) + ' ' + d.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+}
+
+function stackColor(val) {
+  const map = { 'React':'badge-violet','Vue 3':'badge-cyan','Next.js':'badge-violet','Angular':'badge-rose',
+    'Node.js + Express':'badge-cyan','Python + FastAPI':'badge-emerald','MongoDB':'badge-emerald',
+    'PostgreSQL':'badge-cyan','MySQL':'badge-amber','JWT':'badge-amber','None':'badge-rose',
+    'Tailwind CSS':'badge-cyan','Bootstrap 5':'badge-violet' };
+  return map[val] || 'badge-violet';
+}
+
+function renderGrid(items) {
+  const grid = document.getElementById('history-grid');
+  const empty = document.getElementById('empty-state');
+  if (!items.length) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  grid.innerHTML = items.map((p, i) => `
+    <div class="history-card" onclick="openProject('${p.id}')">
+      <div class="hcard-header">
+        <div class="hcard-name">🏗️ ${p.projectName || 'untitled'}</div>
+        <div class="hcard-date">${formatDate(p.date)}</div>
+      </div>
+      <div class="hcard-desc">${p.description || p.prompt || ''}</div>
+      <div class="hcard-stack">
+        ${[p.stack?.frontend, p.stack?.backend, p.stack?.database, p.stack?.auth].filter(Boolean).map(v =>
+          `<span class="badge ${stackColor(v)}" style="font-size:10px">${v}</span>`
+        ).join('')}
+      </div>
+      <div class="hcard-footer">
+        <span style="font-size:11px;color:var(--text-muted)">${p.fileCount || 0} files</span>
+        <button class="hcard-del" onclick="event.stopPropagation();deleteProject('${p.id}')">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+function openProject(id) {
+  const p = history.find(h => h.id === id);
+  if (!p || !p.files) return;
+  modalProject = p;
+  document.getElementById('modal-title').textContent = p.projectName || 'untitled';
+  document.getElementById('modal-meta').textContent = formatDate(p.date) + ' · ' + (p.fileCount||0) + ' files';
+  document.getElementById('modal-desc').textContent = p.description || p.prompt || '';
+
+  // Build flat file tree
+  const tree = document.getElementById('modal-tree');
+  // Group by top-level folder
+  const groups = {};
+  p.files.forEach(f => {
+    const parts = f.path.split('/');
+    const dir = parts.length > 1 ? parts[0] : '(root)';
+    if (!groups[dir]) groups[dir] = [];
+    groups[dir].push(f);
+  });
+  tree.innerHTML = Object.entries(groups).map(([dir, files]) =>
+    `<div class="mtree-dir">${dir}/</div>` +
+    files.map(f => {
+      const name = f.path.split('/').pop();
+      return `<div class="mtree-file" data-path="${f.path}" onclick="selectModalFile('${f.path.replace(/'/g,"\\'")}')">
+        <span style="font-size:11px">${getIcon(name)}</span> ${name}
+      </div>`;
+    }).join('')
+  ).join('');
+
+  // Auto-select first file
+  if (p.files.length) selectModalFile(p.files[0].path);
+
+  // Download button
+  document.getElementById('modal-dl-btn').onclick = () => downloadProject(p);
+
+  document.getElementById('modal').style.display = 'flex';
+}
+
+function selectModalFile(path) {
+  document.querySelectorAll('.mtree-file').forEach(el => el.classList.remove('selected'));
+  const el = document.querySelector(`.mtree-file[data-path="${path}"]`);
+  if (el) el.classList.add('selected');
+  const file = modalProject.files.find(f => f.path === path);
+  if (!file) return;
+  modalFile = file;
+  document.getElementById('modal-filepath').textContent = file.path;
+  const codeEl = document.getElementById('modal-code-el');
+  codeEl.className = `language-${guessLang(file.path)}`;
+  codeEl.textContent = file.content || '';
+  if (window.hljs) hljs.highlightElement(codeEl);
+}
+
+function copyModalCode() {
+  if (!modalFile) return;
+  navigator.clipboard.writeText(modalFile.content || '');
+  const btn = document.getElementById('modal-copy');
+  btn.textContent = '✓ Copied!';
+  setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+}
+
+function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+async function downloadProject(p) {
+  if (typeof JSZip === 'undefined') return;
+  const zip = new JSZip();
+  const root = zip.folder(p.projectName || 'project');
+  p.files.forEach(f => {
+    const parts = f.path.split('/');
+    let folder = root;
+    for (let i = 0; i < parts.length-1; i++) folder = folder.folder(parts[i]);
+    folder.file(parts[parts.length-1], f.content || '');
+  });
+  if (p.envFrontend) { try { root.folder('frontend').file('.env.example', p.envFrontend); } catch(e){} }
+  if (p.envBackend)  { try { root.folder('backend').file('.env.example', p.envBackend);   } catch(e){} }
+  const blob = await zip.generateAsync({type:'blob'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = (p.projectName||'project') + '.zip';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function deleteProject(id) {
+  if (!confirm('Delete this project?')) return;
+  history = history.filter(h => h.id !== id);
+  saveHistory(); render();
+}
+
+function getIcon(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  return { js:'🟡',jsx:'⚛️',ts:'🔷',tsx:'⚛️',vue:'🟢',html:'🟠',css:'🔵',json:'📋',py:'🐍',md:'📄' }[ext] || '📄';
+}
+function guessLang(path) {
+  const ext = path.split('.').pop().toLowerCase();
+  return { jsx:'javascript',tsx:'typescript',ts:'typescript',vue:'xml',py:'python',md:'markdown' }[ext] || ext || 'plaintext';
+}
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const items = q ? history.filter(p => (p.projectName||'').toLowerCase().includes(q) || (p.description||'').toLowerCase().includes(q)) : history;
+  document.getElementById('count-badge').textContent = history.length + ' projects';
+  document.getElementById('count-badge').style.display = history.length ? '' : 'none';
+  renderGrid(items);
+}
+
+document.getElementById('search').oninput = render;
+document.getElementById('clear-all-btn').onclick = () => {
+  if (!history.length) return;
+  if (confirm('Delete all ' + history.length + ' projects?')) { history = []; saveHistory(); render(); }
+};
+
+loadHistory(); render();
+</script>
+</body>
+</html>

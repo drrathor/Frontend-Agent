@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Figma Import — AI UI Developer Agent</title>
+  <script>(function(){var t=localStorage.getItem('ai-ui-agent-theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script src="/scripts/theme.js" defer></script>
+</head>
+<body>
+
+<div class="page-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<header class="mobile-header">
+  <a href="/" class="mobile-logo">
+    <div class="mobile-logo-icon">✦</div>
+    AI UI Agent
+  </a>
+  <div style="display:flex;gap:8px">
+    <button class="hamburger-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+      <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button class="hamburger-btn" id="menu-btn" aria-label="Open menu">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-overlay" id="overlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <a href="/" class="sidebar-logo">
+    <div class="sidebar-logo-icon">✦</div>
+    <div class="sidebar-logo-text">AI UI Agent<span>Developer Tools</span></div>
+  </a>
+  <div class="nav-label mb-2">Build</div>
+  <a href="/" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </a>
+  <a href="/figma-import" class="nav-item active">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4"/><path d="M12 2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4"/><path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/><path d="M8 10H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2z"/><path d="M12 18v4"/></svg>
+    Figma Import
+  </a>
+  <a href="/code-generator" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+    Code Generator
+  </a>
+  <a href="/full-stack-generator" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+    Full Stack
+  </a>
+
+  <div class="nav-label mb-2" style="margin-top:16px">Tools</div>
+  <a href="/chat-assistant" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Chat Assistant
+  </a>
+  <a href="/api-testing" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+    API Testing
+  </a>
+  <a href="/code-refactor" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    Code Refactor
+  </a>
+  <a href="/doc-generator" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    Doc Generator
+  </a>
+
+  <div class="nav-label mb-2" style="margin-top:16px">Manage</div>
+  <a href="/history" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    History
+  </a>
+  <a href="/settings" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </a>
+  <div class="sidebar-bottom">
+    <button class="theme-btn" onclick="toggleTheme()">
+      <svg class="nav-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="nav-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      Toggle Theme
+    </button>
+  </div>
+</aside>
+
+<div class="layout">
+  <main class="main">
+
+    <div class="page-header">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="badge badge-violet">🎨 Figma Import</span>
+        <span class="badge badge-emerald">No token needed</span>
+      </div>
+      <h1 class="page-title">Screenshot → <span>Code</span></h1>
+      <p class="page-subtitle">Upload or paste a design screenshot — AI converts it to your chosen framework</p>
+    </div>
+
+    <div class="grid-2" style="align-items:start">
+
+      <!-- Left: Upload + options -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+
+        <!-- Drop zone card -->
+        <div class="card card-p">
+          <div class="section-label mb-4">
+            <span class="dot dot-violet"></span>
+            Upload Design
+          </div>
+
+          <div id="drop-zone" class="drop-zone">
+            <div id="placeholder">
+              <div class="drop-zone-icon">📷</div>
+              <div style="font-size:14px;font-weight:600;color:var(--text-head);margin-bottom:6px">Drop, paste (Ctrl+V), or click</div>
+              <div style="font-size:12px;color:var(--text-muted)">PNG, JPG — max 10MB</div>
+            </div>
+            <div id="preview-wrap" class="hidden" style="width:100%;text-align:center">
+              <img id="preview-img" style="max-height:200px;margin:0 auto;border-radius:10px;border:1px solid var(--border)" alt="Preview">
+              <div style="margin-top:12px">
+                <button id="remove-btn" class="btn btn-ghost btn-sm" style="color:var(--rose);border-color:rgba(244,63,94,0.3)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                  Remove image
+                </button>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="file-input" accept="image/*" class="hidden">
+        </div>
+
+        <!-- Figma URL (optional) -->
+        <div class="card card-p">
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--text-soft);list-style:none;display:flex;align-items:center;gap:8px">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              Figma URL (optional — needs token)
+            </summary>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <input type="url" id="figma-url" placeholder="https://www.figma.com/design/..." class="input" style="flex:1">
+              <button id="fetch-figma-btn" class="btn btn-ghost btn-sm" style="flex-shrink:0">Fetch</button>
+            </div>
+            <p style="font-size:11px;color:var(--text-muted);margin-top:6px">Set token in Chat Assistant → Settings</p>
+          </details>
+        </div>
+
+        <!-- Framework selector -->
+        <div class="card card-p">
+          <div class="section-label mb-4">
+            <span class="dot dot-cyan"></span>
+            Output Framework
+          </div>
+          <div class="format-group">
+            <button class="format-btn active" data-format="html">HTML/CSS</button>
+            <button class="format-btn" data-format="react">React</button>
+            <button class="format-btn" data-format="angular">Angular</button>
+            <button class="format-btn" data-format="tailwind">Tailwind</button>
+            <button class="format-btn" data-format="bootstrap">Bootstrap</button>
+            <button class="format-btn" data-format="vue">Vue 3</button>
+          </div>
+          <button id="convert-btn" class="btn btn-primary w-full mt-4" style="padding:14px" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Convert to Code
+          </button>
+        </div>
+
+        <div id="status" class="status-bar hidden"></div>
+      </div>
+
+      <!-- Right: Output -->
+      <div class="card" style="display:flex;flex-direction:column;overflow:hidden">
+        <div class="flex items-center justify-between" style="padding:16px 20px;border-bottom:1px solid var(--border)">
+          <div class="section-label">
+            <span class="dot dot-emerald"></span>
+            Generated Code
+          </div>
+          <div class="flex gap-2">
+            <div class="tab-group">
+              <button class="tab active" id="tab-code">Code</button>
+              <button class="tab" id="tab-preview">Preview</button>
+            </div>
+            <button id="copy-btn" class="btn btn-ghost btn-sm">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy
+            </button>
+          </div>
+        </div>
+        <div id="code-panel">
+          <textarea id="code-editor" class="code-area" style="border:none;border-radius:0;height:500px;resize:none" placeholder="// Converted code appears here..." spellcheck="false"></textarea>
+        </div>
+        <div id="preview-panel" class="hidden" style="padding:16px">
+          <iframe id="preview-frame" style="width:100%;height:500px;border-radius:10px;border:1px solid var(--border);background:#fff" title="Preview" sandbox="allow-scripts"></iframe>
+          <p class="text-muted mt-2" style="font-size:11px">Live preview — renders your generated code</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  // Sidebar
+  const menuBtn = document.getElementById('menu-btn');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  menuBtn.onclick = () => { sidebar.classList.toggle('open'); overlay.classList.toggle('open'); };
+  overlay.onclick = () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); };
+
+  let imageData = null;
+  let format = 'html';
+
+  const dropZone    = document.getElementById('drop-zone');
+  const placeholder = document.getElementById('placeholder');
+  const previewWrap = document.getElementById('preview-wrap');
+  const previewImg  = document.getElementById('preview-img');
+  const fileInput   = document.getElementById('file-input');
+  const removeBtn   = document.getElementById('remove-btn');
+  const convertBtn  = document.getElementById('convert-btn');
+  const codeEditor  = document.getElementById('code-editor');
+  const copyBtn     = document.getElementById('copy-btn');
+  const statusEl    = document.getElementById('status');
+  const tabCode     = document.getElementById('tab-code');
+  const tabPreview  = document.getElementById('tab-preview');
+  const codePanel   = document.getElementById('code-panel');
+  const previewPanel= document.getElementById('preview-panel');
+  const previewFrame= document.getElementById('preview-frame');
+  const figmaUrlInput = document.getElementById('figma-url');
+  const fetchFigmaBtn = document.getElementById('fetch-figma-btn');
+
+  function setStatus(msg, type) {
+    statusEl.textContent = msg;
+    statusEl.className = 'status-bar ' + type;
+    statusEl.classList.remove('hidden');
+  }
+
+  function showImage(src) {
+    imageData = src;
+    previewImg.src = src;
+    placeholder.classList.add('hidden');
+    previewWrap.classList.remove('hidden');
+    convertBtn.disabled = false;
+  }
+
+  function hideImage() {
+    imageData = null;
+    placeholder.classList.remove('hidden');
+    previewWrap.classList.add('hidden');
+    convertBtn.disabled = true;
+  }
+
+  function processFile(file) {
+    if (!file?.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = e => showImage(e.target.result);
+    reader.readAsDataURL(file);
+  }
+
+  function updatePreview() {
+    let code = codeEditor.value.trim();
+    if (!code || code.startsWith('//')) {
+      previewFrame.srcdoc = '<!DOCTYPE html><html><body style="display:flex;align-items:center;justify-content:center;height:100vh;margin:0;font-family:system-ui;color:#94a3b8;font-size:14px">Convert to code first</body></html>';
+      return;
+    }
+    let html = code;
+    const isFullHtml = /<!DOCTYPE\s+html/i.test(code) || /<html[\s>]/i.test(code);
+    const isReact = format === 'react' || /<[A-Z][a-zA-Z]*\s|createElement|React\./m.test(code);
+    if (isFullHtml) {
+      html = code;
+    } else if (isReact) {
+      const wrapped = code.replace(/export\s+default\s+/g, 'const App = ').replace(/export\s*\{[^}]*\}\s*;?\s*$/m, '');
+      html = `<!DOCTYPE html><html><head><meta charset="utf-8"><script src="https://unpkg.com/react@18/umd/react.development.js"><\/script><script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"><\/script><script src="https://unpkg.com/@babel/standalone/babel.min.js"><\/script><script src="https://cdn.tailwindcss.com"><\/script><\/head><body><div id="root"><\/div><script type="text/babel">${wrapped}; if(typeof App !== "undefined") ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));<\/script><\/body><\/html>`;
+    } else {
+      const needsBootstrap = format === 'bootstrap';
+      const needsTailwind  = format === 'tailwind';
+      html = `<!DOCTYPE html><html><head><meta charset="utf-8">${needsBootstrap ? '<link href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css" rel="stylesheet">' : ''}${needsTailwind ? '<script src="https://cdn.tailwindcss.com"><\/script>' : ''}<\/head><body>${code}<\/body><\/html>`;
+    }
+    try { previewFrame.srcdoc = html; } catch(e) {}
+  }
+
+  // Tabs
+  tabCode.onclick = () => {
+    tabCode.classList.add('active'); tabPreview.classList.remove('active');
+    codePanel.classList.remove('hidden'); previewPanel.classList.add('hidden');
+  };
+  tabPreview.onclick = () => {
+    tabPreview.classList.add('active'); tabCode.classList.remove('active');
+    previewPanel.classList.remove('hidden'); codePanel.classList.add('hidden');
+    updatePreview();
+  };
+  codeEditor.addEventListener('input', () => { if (!previewPanel.classList.contains('hidden')) updatePreview(); });
+
+  // Format buttons
+  document.querySelectorAll('.format-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      format = btn.dataset.format;
+    });
+  });
+
+  // File / drag / paste
+  dropZone.onclick = (e) => { if (!e.target.closest('#remove-btn')) fileInput.click(); };
+  fileInput.onchange = e => { if (e.target.files[0]) processFile(e.target.files[0]); fileInput.value = ''; };
+  dropZone.ondragover = e => { e.preventDefault(); dropZone.classList.add('dragover'); };
+  dropZone.ondragleave = () => dropZone.classList.remove('dragover');
+  dropZone.ondrop = e => { e.preventDefault(); dropZone.classList.remove('dragover'); if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]); };
+  document.onpaste = e => { const item = e.clipboardData?.items?.[0]; if (item?.type.startsWith('image/')) { e.preventDefault(); processFile(item.getAsFile()); } };
+  removeBtn.onclick = e => { e.stopPropagation(); hideImage(); };
+
+  // Figma fetch
+  fetchFigmaBtn.onclick = async () => {
+    let url = figmaUrlInput.value.trim();
+    if (!url || !url.includes('figma.com')) { setStatus('Enter a valid Figma URL', 'error'); return; }
+    if (!url.startsWith('http')) url = 'https://' + url.replace(/^\/+/, '');
+    fetchFigmaBtn.disabled = true;
+    fetchFigmaBtn.textContent = 'Fetching...';
+    setStatus('Fetching from Figma...', 'info');
+    try {
+      const figmaToken = localStorage.getItem('figma-token');
+      const res = await fetch('/api/figma/fetch-from-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(figmaToken && { 'x-figma-token': figmaToken }) },
+        body: JSON.stringify({ figmaUrl: url })
+      });
+      const text = await res.text();
+      const data = text ? JSON.parse(text) : {};
+      if (data.base64) { showImage(data.base64); setStatus('Fetched! Now click Convert to Code', 'success'); }
+      else throw new Error(data.error || 'Fetch failed');
+    } catch (err) {
+      setStatus(err.message, 'error');
+    }
+    fetchFigmaBtn.disabled = false;
+    fetchFigmaBtn.textContent = 'Fetch';
+  };
+
+  // Convert
+  convertBtn.onclick = async () => {
+    if (!imageData) return;
+    convertBtn.disabled = true;
+    convertBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Converting...';
+    setStatus('AI is analyzing your design...', 'info');
+    try {
+      const apiKey = localStorage.getItem('gemini-api-key');
+      const res = await fetch('/api/ai-agent/convert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(apiKey && { 'x-api-key': apiKey }) },
+        body: JSON.stringify({ imageBase64: imageData, format })
+      });
+      const text = await res.text();
+      const data = text ? JSON.parse(text) : {};
+      if (data.code) {
+        codeEditor.value = data.code;
+        updatePreview();
+        setStatus('Done! Click Preview to see the live output.', 'success');
+      } else throw new Error(data.error || 'Conversion failed');
+    } catch (err) {
+      const msg = err.message || 'Conversion failed';
+      setStatus(msg, 'error');
+      codeEditor.value = `// Error: ${msg}\n// Add your Gemini API key in Chat Assistant → Settings`;
+    }
+    convertBtn.disabled = false;
+    convertBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Convert to Code';
+  };
+
+  copyBtn.onclick = () => {
+    if (!codeEditor.value.trim()) return;
+    navigator.clipboard.writeText(codeEditor.value);
+    copyBtn.textContent = '✓ Copied!';
+    setTimeout(() => { copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy'; }, 2000);
+  };
+
+  const urlParams = new URLSearchParams(location.search);
+  if (urlParams.get('figma')) figmaUrlInput.value = urlParams.get('figma');
+</script>
+<style>@keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }</style>
+</body>
+</html>

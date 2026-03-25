@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat Assistant — AI UI Developer Agent</title>
+  <script>(function(){var t=localStorage.getItem('ai-ui-agent-theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script src="/scripts/theme.js" defer></script>
+</head>
+<body>
+
+<div class="page-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<header class="mobile-header">
+  <a href="/" class="mobile-logo">
+    <div class="mobile-logo-icon">✦</div>
+    AI UI Agent
+  </a>
+  <div style="display:flex;gap:8px">
+    <button class="hamburger-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+      <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button class="hamburger-btn" id="menu-btn" aria-label="Open menu">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-overlay" id="overlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <a href="/" class="sidebar-logo">
+    <div class="sidebar-logo-icon">✦</div>
+    <div class="sidebar-logo-text">AI UI Agent<span>Developer Tools</span></div>
+  </a>
+  <div class="nav-label mb-2">Build</div>
+  <a href="/" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </a>
+  <a href="/figma-import" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4"/><path d="M12 2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4"/><path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/><path d="M8 10H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2z"/><path d="M12 18v4"/></svg>
+    Figma Import
+  </a>
+  <a href="/code-generator" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+    Code Generator
+  </a>
+  <a href="/full-stack-generator" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+    Full Stack
+  </a>
+
+  <div class="nav-label mb-2" style="margin-top:16px">Tools</div>
+  <a href="/chat-assistant" class="nav-item active">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Chat Assistant
+  </a>
+  <a href="/api-testing" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+    API Testing
+  </a>
+  <a href="/code-refactor" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    Code Refactor
+  </a>
+  <a href="/doc-generator" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    Doc Generator
+  </a>
+
+  <div class="nav-label mb-2" style="margin-top:16px">Manage</div>
+  <a href="/history" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    History
+  </a>
+  <a href="/settings" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </a>
+  <div class="sidebar-bottom">
+    <button class="theme-btn" onclick="toggleTheme()">
+      <svg class="nav-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="nav-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      Toggle Theme
+    </button>
+  </div>
+</aside>
+
+<div class="layout">
+  <main class="main" style="display:flex;flex-direction:column">
+
+    <div class="page-header">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="badge badge-emerald">💬 Chat Assistant</span>
+        <span class="badge badge-violet">Gemini AI</span>
+      </div>
+      <h1 class="page-title">Your AI <span>UI Advisor</span></h1>
+      <p class="page-subtitle">Ask about UI development, APIs, testing, SDLC, or anything frontend</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:20px;flex:1;min-height:0">
+
+      <!-- Settings panel -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+
+        <div class="card card-p">
+          <div class="section-label mb-4">
+            <span class="dot dot-violet"></span>
+            API Keys
+          </div>
+
+          <div style="margin-bottom:16px">
+            <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px">Gemini API Key</label>
+            <div style="display:flex;gap:8px">
+              <input type="password" id="api-key" placeholder="AIza..." class="input" style="flex:1;font-size:13px">
+              <button id="save-key" class="btn btn-primary btn-sm">Save</button>
+            </div>
+            <p style="font-size:11px;color:var(--text-muted);margin-top:5px">
+              Free at <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--violet2);text-decoration:none">aistudio.google.com</a>
+            </p>
+          </div>
+
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px">Figma Token</label>
+            <div style="display:flex;gap:8px">
+              <input type="password" id="figma-token" placeholder="figd_..." class="input" style="flex:1;font-size:13px">
+              <button id="save-figma" class="btn btn-ghost btn-sm">Save</button>
+            </div>
+            <p style="font-size:11px;color:var(--text-muted);margin-top:5px">
+              <a href="https://www.figma.com/developers/api#access-tokens" target="_blank" style="color:var(--violet2);text-decoration:none">Figma API docs</a>
+            </p>
+          </div>
+
+          <div id="key-status" class="status-bar hidden mt-3"></div>
+        </div>
+
+        <!-- Suggestions -->
+        <div class="card card-p">
+          <div class="section-label mb-4">
+            <span class="dot dot-cyan"></span>
+            Try asking...
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px" id="suggestions">
+            <button class="suggestion-btn" data-q="How do I center a div in CSS?">How do I center a div?</button>
+            <button class="suggestion-btn" data-q="What are React hooks and when should I use them?">Explain React hooks</button>
+            <button class="suggestion-btn" data-q="How do I test a REST API with authentication?">Test a REST API</button>
+            <button class="suggestion-btn" data-q="What is the difference between Flexbox and CSS Grid?">Flexbox vs CSS Grid</button>
+            <button class="suggestion-btn" data-q="How do I make a responsive navbar with Tailwind CSS?">Responsive navbar in Tailwind</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Chat panel -->
+      <div class="card" style="display:flex;flex-direction:column;overflow:hidden;min-height:520px">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <div class="flex items-center gap-2">
+            <span class="dot dot-emerald dot-pulse"></span>
+            <span style="font-size:13px;font-weight:600;color:var(--text-head)">AI Assistant</span>
+          </div>
+          <button id="clear-btn" class="btn btn-ghost btn-sm" style="font-size:12px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            Clear
+          </button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages" style="flex:1">
+          <div id="empty-state" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:40px">
+            <div style="width:56px;height:56px;border-radius:16px;background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px">💬</div>
+            <div style="font-size:14px;font-weight:600;color:var(--text-head);margin-bottom:6px">Ask me anything</div>
+            <div style="font-size:13px;color:var(--text-muted)">UI development, APIs, testing, SDLC...</div>
+          </div>
+        </div>
+
+        <div class="chat-input-row">
+          <textarea id="chat-input" placeholder="Type your question..." class="input" style="resize:none;height:44px;line-height:1.5;padding:11px 16px;flex:1" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();document.getElementById('send-btn').click()}"></textarea>
+          <button id="send-btn" class="btn btn-primary" style="height:44px;padding:0 20px;flex-shrink:0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<style>
+.suggestion-btn {
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.suggestion-btn:hover {
+  background: var(--surface-hover);
+  border-color: rgba(34,211,238,0.3);
+  color: var(--text-head);
+}
+@media (max-width: 900px) {
+  .main > div { grid-template-columns: 1fr !important; }
+}
+</style>
+
+<script>
+  const menuBtn = document.getElementById('menu-btn');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  menuBtn.onclick = () => { sidebar.classList.toggle('open'); overlay.classList.toggle('open'); };
+  overlay.onclick = () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); };
+
+  const apiKeyEl    = document.getElementById('api-key');
+  const saveKeyBtn  = document.getElementById('save-key');
+  const figmaTokenEl= document.getElementById('figma-token');
+  const saveFigmaBtn= document.getElementById('save-figma');
+  const chatMsgs    = document.getElementById('chat-messages');
+  const chatInput   = document.getElementById('chat-input');
+  const sendBtn     = document.getElementById('send-btn');
+  const clearBtn    = document.getElementById('clear-btn');
+  const keyStatus   = document.getElementById('key-status');
+  const emptyState  = document.getElementById('empty-state');
+
+  apiKeyEl.value    = localStorage.getItem('gemini-api-key') || '';
+  figmaTokenEl.value= localStorage.getItem('figma-token') || '';
+
+  function setKeyStatus(msg, type) {
+    keyStatus.textContent = msg;
+    keyStatus.className = 'status-bar ' + type;
+    keyStatus.classList.remove('hidden');
+    setTimeout(() => keyStatus.classList.add('hidden'), 2500);
+  }
+
+  saveKeyBtn.onclick = () => {
+    const k = apiKeyEl.value.trim();
+    if (k) { localStorage.setItem('gemini-api-key', k); setKeyStatus('Gemini key saved', 'success'); }
+  };
+  saveFigmaBtn.onclick = () => {
+    const t = figmaTokenEl.value.trim();
+    if (t) { localStorage.setItem('figma-token', t); setKeyStatus('Figma token saved', 'success'); }
+  };
+
+  function addMessage(role, content) {
+    if (emptyState) emptyState.remove();
+    const wrap = document.createElement('div');
+    if (role === 'user') {
+      wrap.innerHTML = `<div class="flex" style="justify-content:flex-end"><div><div class="msg-label" style="text-align:right;color:var(--violet2)">You</div><div class="msg-user">${content.replace(/\n/g,'<br>').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/&lt;br&gt;/g,'<br>')}</div></div></div>`;
+    } else {
+      wrap.innerHTML = `<div class="flex" style="justify-content:flex-start"><div><div class="msg-label" style="color:var(--emerald)">AI Assistant</div><div class="msg-ai">${content.replace(/\n/g,'<br>')}</div></div></div>`;
+    }
+    chatMsgs.appendChild(wrap);
+    chatMsgs.scrollTop = chatMsgs.scrollHeight;
+  }
+
+  function addTyping() {
+    const el = document.createElement('div');
+    el.id = 'typing';
+    el.innerHTML = `<div class="flex" style="justify-content:flex-start"><div><div class="msg-label" style="color:var(--emerald)">AI Assistant</div><div class="msg-ai" style="padding:14px 18px"><span style="display:inline-flex;gap:4px"><span style="width:6px;height:6px;background:var(--text-muted);border-radius:50%;animation:bounce 1s ease infinite"></span><span style="width:6px;height:6px;background:var(--text-muted);border-radius:50%;animation:bounce 1s ease 0.2s infinite"></span><span style="width:6px;height:6px;background:var(--text-muted);border-radius:50%;animation:bounce 1s ease 0.4s infinite"></span></span></div></div></div>`;
+    chatMsgs.appendChild(el);
+    chatMsgs.scrollTop = chatMsgs.scrollHeight;
+  }
+
+  async function sendMessage(msg) {
+    if (!msg) return;
+    addMessage('user', msg);
+    chatInput.value = '';
+    chatInput.style.height = '44px';
+    sendBtn.disabled = true;
+    addTyping();
+    try {
+      const res = await fetch('/api/chat/message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(localStorage.getItem('gemini-api-key') && { 'x-api-key': localStorage.getItem('gemini-api-key') }) },
+        body: JSON.stringify({ message: msg })
+      });
+      const data = await res.json();
+      document.getElementById('typing')?.remove();
+      if (data.reply) addMessage('assistant', data.reply);
+      else if (data.error) addMessage('assistant', data.error + (data.fallback ? '\n\n' + data.fallback : ''));
+      else addMessage('assistant', 'Please add your Gemini API key in the settings panel.');
+    } catch (err) {
+      document.getElementById('typing')?.remove();
+      addMessage('assistant', 'Error: ' + err.message);
+    }
+    sendBtn.disabled = false;
+  }
+
+  sendBtn.onclick = () => sendMessage(chatInput.value.trim());
+  clearBtn.onclick = () => {
+    chatMsgs.innerHTML = '<div id="empty-state" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:40px"><div style="width:56px;height:56px;border-radius:16px;background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px">💬</div><div style="font-size:14px;font-weight:600;color:var(--text-head);margin-bottom:6px">Ask me anything</div><div style="font-size:13px;color:var(--text-muted)">UI development, APIs, testing, SDLC...</div></div>';
+  };
+
+  document.querySelectorAll('.suggestion-btn').forEach(btn => {
+    btn.onclick = () => sendMessage(btn.dataset.q);
+  });
+
+  chatInput.addEventListener('input', () => {
+    chatInput.style.height = '44px';
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+  });
+</script>
+<style>
+@keyframes bounce { 0%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-5px); } }
+</style>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Generator — AI UI Developer Agent</title>
+  <script>(function(){var t=localStorage.getItem('ai-ui-agent-theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script src="/scripts/theme.js" defer></script>
+</head>
+<body>
+
+<div class="page-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<header class="mobile-header">
+  <a href="/" class="mobile-logo">
+    <div class="mobile-logo-icon">✦</div>
+    AI UI Agent
+  </a>
+  <div style="display:flex;gap:8px">
+    <button class="hamburger-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+      <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button class="hamburger-btn" id="menu-btn" aria-label="Open menu">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-overlay" id="overlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <a href="/" class="sidebar-logo">
+    <div class="sidebar-logo-icon">✦</div>
+    <div class="sidebar-logo-text">AI UI Agent<span>Developer Tools</span></div>
+  </a>
+  <div class="nav-label mb-2">Build</div>
+  <a href="/" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </a>
+  <a href="/figma-import" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4"/><path d="M12 2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4"/><path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/><path d="M8 10H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2z"/><path d="M12 18v4"/></svg>
+    Figma Import
+  </a>
+  <a href="/code-generator" class="nav-item active">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+    Code Generator
+  </a>
+  <a href="/full-stack-generator" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+    Full Stack
+  </a>
+
+  <div class="nav-label mb-2" style="margin-top:16px">Tools</div>
+  <a href="/chat-assistant" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Chat Assistant
+  </a>
+  <a href="/api-testing" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+    API Testing
+  </a>
+  <a href="/code-refactor" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    Code Refactor
+  </a>
+  <a href="/doc-generator" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    Doc Generator
+  </a>
+
+  <div class="nav-label mb-2" style="margin-top:16px">Manage</div>
+  <a href="/history" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    History
+  </a>
+  <a href="/settings" class="nav-item">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </a>
+  <div class="sidebar-bottom">
+    <button class="theme-btn" onclick="toggleTheme()">
+      <svg class="nav-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="nav-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      Toggle Theme
+    </button>
+  </div>
+</aside>
+
+<div class="layout">
+  <main class="main">
+
+    <div class="page-header">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="badge badge-cyan">⚡ Code Generator</span>
+      </div>
+      <h1 class="page-title">Describe UI → <span>Get Code</span></h1>
+      <p class="page-subtitle">Type what you want to build — get HTML, React, Tailwind, or Bootstrap code instantly</p>
+    </div>
+
+    <div class="grid-2" style="align-items:start">
+
+      <!-- Input panel -->
+      <div class="card card-p" style="display:flex;flex-direction:column;gap:18px">
+        <div>
+          <div class="section-label mb-3">
+            <span class="dot dot-violet"></span>
+            Describe your UI
+          </div>
+          <textarea id="prompt" rows="9" class="input" placeholder="e.g. Create a modern login card with email and password fields, a gradient submit button, and a 'Forgot password?' link. Use clean spacing and a dark card design."></textarea>
+        </div>
+
+        <div>
+          <div class="section-label mb-3">
+            <span class="dot dot-cyan"></span>
+            Output Framework
+          </div>
+          <select id="format" class="input">
+            <option value="HTML/CSS">HTML / CSS</option>
+            <option value="React with Tailwind">React + Tailwind</option>
+            <option value="Bootstrap">Bootstrap 5</option>
+            <option value="Vue">Vue 3</option>
+          </select>
+        </div>
+
+        <button id="generate-btn" class="btn btn-primary w-full" style="padding:14px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Generate Code
+        </button>
+
+        <div id="status" class="status-bar hidden"></div>
+      </div>
+
+      <!-- Output panel -->
+      <div class="card" style="display:flex;flex-direction:column;overflow:hidden">
+        <div class="flex items-center justify-between" style="padding:16px 20px;border-bottom:1px solid var(--border)">
+          <div class="section-label">
+            <span class="dot dot-emerald"></span>
+            Generated Code
+          </div>
+          <div class="flex gap-2">
+            <div class="tab-group">
+              <button class="tab active" id="tab-code">Code</button>
+              <button class="tab" id="tab-preview">Preview</button>
+            </div>
+            <button id="copy-btn" class="btn btn-ghost btn-sm">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <div id="code-panel" style="padding:0">
+          <textarea id="code-editor" class="code-area" style="border:none;border-radius:0;height:420px;resize:none" placeholder="// Your generated code will appear here..." spellcheck="false"></textarea>
+        </div>
+        <div id="preview-panel" class="hidden" style="padding:16px">
+          <iframe id="preview-frame" style="width:100%;height:420px;border-radius:10px;border:1px solid var(--border);background:#fff" title="Preview" sandbox="allow-scripts"></iframe>
+          <p class="text-muted mt-2" style="font-size:11px">Live preview — updates automatically</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  // Sidebar toggle
+  const menuBtn = document.getElementById('menu-btn');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  menuBtn.onclick = () => { sidebar.classList.toggle('open'); overlay.classList.toggle('open'); };
+  overlay.onclick = () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); };
+
+  const promptEl    = document.getElementById('prompt');
+  const formatEl    = document.getElementById('format');
+  const generateBtn = document.getElementById('generate-btn');
+  const codeEditor  = document.getElementById('code-editor');
+  const copyBtn     = document.getElementById('copy-btn');
+  const statusEl    = document.getElementById('status');
+  const tabCode     = document.getElementById('tab-code');
+  const tabPreview  = document.getElementById('tab-preview');
+  const codePanel   = document.getElementById('code-panel');
+  const previewPanel= document.getElementById('preview-panel');
+  const previewFrame= document.getElementById('preview-frame');
+
+  function setStatus(msg, type) {
+    statusEl.textContent = msg;
+    statusEl.className = 'status-bar ' + type;
+    statusEl.classList.remove('hidden');
+  }
+
+  function updatePreview() {
+    let code = codeEditor.value.trim();
+    if (!code || code.startsWith('//')) {
+      previewFrame.srcdoc = '<!DOCTYPE html><html><body style="display:flex;align-items:center;justify-content:center;height:100vh;margin:0;font-family:system-ui;color:#94a3b8;font-size:14px">Generate code first to see preview</body></html>';
+      return;
+    }
+    const format = formatEl.value;
+    let html = code;
+    const isFullHtml = /<!DOCTYPE\s+html/i.test(code) || /<html[\s>]/i.test(code);
+    const isReact = format.includes('React') || /<[A-Z][a-zA-Z]*\s|createElement|React\./m.test(code);
+    if (isFullHtml) {
+      html = code;
+    } else if (isReact) {
+      const wrapped = code.replace(/export\s+default\s+/g, 'const App = ').replace(/export\s*\{[^}]*\}\s*;?\s*$/m, '');
+      html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="https://unpkg.com/react@18/umd/react.development.js"><\/script><script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"><\/script><script src="https://unpkg.com/@babel/standalone/babel.min.js"><\/script><script src="https://cdn.tailwindcss.com"><\/script><\/head><body><div id="root"><\/div><script type="text/babel">${wrapped}; if(typeof App !== "undefined") ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));<\/script><\/body><\/html>`;
+    } else {
+      const needsBootstrap = format.includes('Bootstrap');
+      html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${needsBootstrap ? '<link href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"><\/script>' : ''}<\/head><body>${code}<\/body><\/html>`;
+    }
+    try { previewFrame.srcdoc = html; } catch(e) {}
+  }
+
+  tabCode.onclick = () => {
+    tabCode.classList.add('active'); tabPreview.classList.remove('active');
+    codePanel.classList.remove('hidden'); previewPanel.classList.add('hidden');
+  };
+  tabPreview.onclick = () => {
+    tabPreview.classList.add('active'); tabCode.classList.remove('active');
+    previewPanel.classList.remove('hidden'); codePanel.classList.add('hidden');
+    updatePreview();
+  };
+  codeEditor.addEventListener('input', () => { if (!previewPanel.classList.contains('hidden')) updatePreview(); });
+
+  generateBtn.onclick = async () => {
+    const prompt = promptEl.value.trim();
+    if (!prompt) { setStatus('Please enter a UI description first', 'error'); return; }
+    generateBtn.disabled = true;
+    generateBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Generating...';
+    setStatus('Generating code...', 'info');
+    try {
+      const apiKey = localStorage.getItem('gemini-api-key');
+      const res = await fetch('/api/code-generator/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(apiKey && { 'x-api-key': apiKey }) },
+        body: JSON.stringify({ prompt, format: formatEl.value })
+      });
+      const data = await res.json();
+      if (data.code) {
+        codeEditor.value = data.code;
+        updatePreview();
+        setStatus('Code generated! Click Preview to see it live.', 'success');
+      } else throw new Error(data.error || 'Failed to generate');
+    } catch (err) {
+      const msg = err.message || 'Generation failed';
+      setStatus(msg, 'error');
+      const isQuota = /quota|billing|exceeded/i.test(msg);
+      codeEditor.value = isQuota
+        ? `// Quota exceeded\n// Get a free Gemini key: https://aistudio.google.com/app/apikey`
+        : `// Error: ${msg}\n// Add your Gemini API key in Chat Assistant settings`;
+    }
+    generateBtn.disabled = false;
+    generateBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Generate Code';
+  };
+
+  copyBtn.onclick = () => {
+    if (!codeEditor.value.trim()) return;
+    navigator.clipboard.writeText(codeEditor.value);
+    copyBtn.textContent = '✓ Copied!';
+    setTimeout(() => { copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy'; }, 2000);
+  };
+</script>
+<style>
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+</body>
+</html>
