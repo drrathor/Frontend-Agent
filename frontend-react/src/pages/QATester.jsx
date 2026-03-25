@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import axios from 'axios'
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
 import {
   FlaskConical, Globe, Play, RefreshCw, CheckCircle, XCircle, AlertTriangle,
   Camera, Clock, BarChart2, ChevronDown, ChevronRight, Download,
@@ -166,20 +168,256 @@ export default function QATester() {
 
   const downloadReport = () => {
     if (!session) return
-    const report = {
-      url: session.url, testedAt: new Date(session.startedAt).toISOString(),
-      duration: `${(session.duration / 1000).toFixed(1)}s`, summary: session.summary,
-      aiSummary: session.aiSummary,
-      results: session.results?.map(r => ({
-        category: r.category, name: r.name, status: r.status, message: r.message,
-        priority: r.priority, actions: r.actions, expectedResult: r.expectedResult,
-      })),
+    const doc = new jsPDF('p', 'mm', 'a4')
+    const pageW = doc.internal.pageSize.getWidth()
+    const margin = 14
+    let y = 15
+
+    // ── Helper: add new page if needed ──
+    const checkPage = (need = 20) => {
+      if (y + need > doc.internal.pageSize.getHeight() - 15) {
+        doc.addPage()
+        y = 15
+      }
     }
-    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `qa-report-${Date.now()}.json`
-    a.click()
+
+    // ── Colors ──
+    const colors = {
+      primary: [91, 163, 245],   // blue
+      passed:  [16, 185, 129],   // emerald
+      failed:  [244, 63, 94],    // rose
+      warning: [245, 158, 11],   // amber
+      dark:    [30, 41, 59],     // slate-800
+      muted:   [100, 116, 139],  // slate-500
+      light:   [241, 245, 249],  // slate-100
+      white:   [255, 255, 255],
+    }
+
+    // ── Header Banner ──
+    doc.setFillColor(...colors.dark)
+    doc.roundedRect(margin, y, pageW - margin * 2, 32, 3, 3, 'F')
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(18)
+    doc.setTextColor(...colors.white)
+    doc.text('QA Test Report', margin + 8, y + 13)
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(180, 195, 220)
+    doc.text(`AI-Powered Quality Assurance  |  Generated ${new Date().toLocaleString()}`, margin + 8, y + 22)
+    y += 40
+
+    // ── Project Info Table ──
+    doc.setFontSize(11)
+    doc.setFont('helvetica', 'bold')
+    doc.setTextColor(...colors.dark)
+    doc.text('Project Information', margin, y)
+    y += 6
+
+    doc.autoTable({
+      startY: y,
+      margin: { left: margin, right: margin },
+      theme: 'grid',
+      headStyles: { fillColor: colors.primary, textColor: colors.white, fontSize: 9, fontStyle: 'bold', cellPadding: 4 },
+      bodyStyles: { fontSize: 9, cellPadding: 4, textColor: colors.dark },
+      alternateRowStyles: { fillColor: colors.light },
+      columnStyles: { 0: { fontStyle: 'bold', cellWidth: 45 } },
+      body: [
+        ['URL Tested', session.url || url],
+        ['Test Date', new Date(session.startedAt).toLocaleString()],
+        ['Duration', `${(session.duration / 1000).toFixed(1)} seconds`],
+        ['Test Type', testType.charAt(0).toUpperCase() + testType.slice(1)],
+        ['Total Tests', `${total}`],
+        ['Status', session.status === 'completed' ? 'Completed' : session.status],
+      ],
+    })
+    y = doc.lastAutoTable.finalY + 10
+
+    // ── Summary Stats Cards ──
+    checkPage(35)
+    doc.setFontSize(11)
+    doc.setFont('helvetica', 'bold')
+    doc.setTextColor(...colors.dark)
+    doc.text('Results Summary', margin, y)
+    y += 6
+
+    const statsW = (pageW - margin * 2 - 9) / 4
+    const stats = [
+      { label: 'TOTAL',    value: total,    color: colors.primary },
+      { label: 'PASSED',   value: passed,   color: colors.passed },
+      { label: 'FAILED',   value: failed,   color: colors.failed },
+      { label: 'WARNINGS', value: warnings, color: colors.warning },
+    ]
+    stats.forEach((s, i) => {
+      const x = margin + i * (statsW + 3)
+      doc.setFillColor(...s.color)
+      doc.roundedRect(x, y, statsW, 22, 2, 2, 'F')
+      doc.setFontSize(16)
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(...colors.white)
+      doc.text(`${s.value}`, x + statsW / 2, y + 11, { align: 'center' })
+      doc.setFontSize(7)
+      doc.setFont('helvetica', 'normal')
+      doc.text(s.label, x + statsW / 2, y + 18, { align: 'center' })
+    })
+    y += 30
+
+    // ── Pass Rate Bar ──
+    checkPage(20)
+    const passRate = total ? Math.round((passed / total) * 100) : 0
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'bold')
+    doc.setTextColor(...colors.dark)
+    doc.text(`Pass Rate: ${passRate}%`, margin, y)
+    y += 4
+    const barW = pageW - margin * 2
+    doc.setFillColor(230, 230, 230)
+    doc.roundedRect(margin, y, barW, 5, 2, 2, 'F')
+    if (passed > 0) { doc.setFillColor(...colors.passed); doc.roundedRect(margin, y, barW * (passed / total), 5, 2, 2, 'F') }
+    if (warnings > 0) { doc.setFillColor(...colors.warning); doc.rect(margin + barW * (passed / total), y, barW * (warnings / total), 5, 'F') }
+    if (failed > 0) { doc.setFillColor(...colors.failed); doc.rect(margin + barW * ((passed + warnings) / total), y, barW * (failed / total), 5, 'F') }
+    y += 12
+
+    // ── AI Summary ──
+    if (session.aiSummary) {
+      checkPage(30)
+      doc.setFontSize(11)
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(...colors.dark)
+      doc.text('AI Executive Summary', margin, y)
+      y += 5
+      doc.setFillColor(245, 243, 255)
+      const summaryLines = doc.splitTextToSize(session.aiSummary, pageW - margin * 2 - 10)
+      const boxH = summaryLines.length * 4.5 + 8
+      doc.roundedRect(margin, y, pageW - margin * 2, boxH, 2, 2, 'F')
+      doc.setDrawColor(139, 92, 246)
+      doc.setLineWidth(0.5)
+      doc.line(margin, y, margin, y + boxH)
+      doc.setFontSize(9)
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(80, 80, 100)
+      doc.text(summaryLines, margin + 5, y + 6)
+      y += boxH + 8
+    }
+
+    // ── Detailed Test Results Table ──
+    checkPage(30)
+    doc.setFontSize(11)
+    doc.setFont('helvetica', 'bold')
+    doc.setTextColor(...colors.dark)
+    doc.text('Detailed Test Results', margin, y)
+    y += 6
+
+    const tableBody = (session.results || []).map((r, i) => {
+      const statusLabel = r.status === 'passed' ? 'PASS' : r.status === 'failed' ? 'FAIL' : 'WARN'
+      return [
+        `${i + 1}`,
+        r.name || '-',
+        r.category || r.type || '-',
+        (r.priority || '-').toUpperCase(),
+        statusLabel,
+        r.message || '-',
+        `${r.actions?.length || 0}`,
+      ]
+    })
+
+    doc.autoTable({
+      startY: y,
+      margin: { left: margin, right: margin },
+      theme: 'grid',
+      headStyles: { fillColor: colors.dark, textColor: colors.white, fontSize: 8, fontStyle: 'bold', cellPadding: 3, halign: 'center' },
+      bodyStyles: { fontSize: 8, cellPadding: 3, textColor: colors.dark, valign: 'middle' },
+      alternateRowStyles: { fillColor: [248, 250, 252] },
+      columnStyles: {
+        0: { cellWidth: 8, halign: 'center' },
+        1: { cellWidth: 38, fontStyle: 'bold' },
+        2: { cellWidth: 24, halign: 'center' },
+        3: { cellWidth: 18, halign: 'center' },
+        4: { cellWidth: 14, halign: 'center', fontStyle: 'bold' },
+        5: { cellWidth: 60 },
+        6: { cellWidth: 12, halign: 'center' },
+      },
+      head: [['#', 'Test Name', 'Category', 'Priority', 'Status', 'Message / Details', 'Actions']],
+      body: tableBody,
+      didParseCell: (data) => {
+        if (data.section === 'body' && data.column.index === 4) {
+          const val = data.cell.raw
+          if (val === 'PASS') { data.cell.styles.textColor = colors.passed; data.cell.styles.fillColor = [236, 253, 245] }
+          else if (val === 'FAIL') { data.cell.styles.textColor = colors.failed; data.cell.styles.fillColor = [255, 241, 242] }
+          else if (val === 'WARN') { data.cell.styles.textColor = colors.warning; data.cell.styles.fillColor = [255, 251, 235] }
+        }
+        if (data.section === 'body' && data.column.index === 3) {
+          const val = data.cell.raw
+          if (val === 'HIGH') data.cell.styles.textColor = colors.failed
+          else if (val === 'MEDIUM') data.cell.styles.textColor = colors.warning
+        }
+      },
+    })
+    y = doc.lastAutoTable.finalY + 10
+
+    // ── Per-Test Action Breakdown ──
+    (session.results || []).forEach((r, ri) => {
+      if (!r.actions?.length) return
+      checkPage(25)
+      doc.setFontSize(10)
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(...colors.dark)
+      const statusEmoji = r.status === 'passed' ? '[PASS]' : r.status === 'failed' ? '[FAIL]' : '[WARN]'
+      doc.text(`${ri + 1}. ${r.name}  ${statusEmoji}`, margin, y)
+      y += 5
+
+      const actionRows = r.actions.map((act, ai) => {
+        const actResult = typeof act === 'object' ? act : {}
+        return [
+          `${ai + 1}`,
+          actResult.action || actResult.type || '-',
+          actResult.description || actResult.selector || '-',
+          actResult.status ? (actResult.status === 'passed' ? 'PASS' : actResult.status === 'failed' ? 'FAIL' : 'WARN') : '-',
+          actResult.message || '-',
+        ]
+      })
+
+      doc.autoTable({
+        startY: y,
+        margin: { left: margin + 4, right: margin },
+        theme: 'striped',
+        headStyles: { fillColor: [100, 116, 139], textColor: colors.white, fontSize: 7, fontStyle: 'bold', cellPadding: 2 },
+        bodyStyles: { fontSize: 7, cellPadding: 2, textColor: colors.dark },
+        columnStyles: {
+          0: { cellWidth: 8, halign: 'center' },
+          1: { cellWidth: 22 },
+          2: { cellWidth: 45 },
+          3: { cellWidth: 14, halign: 'center', fontStyle: 'bold' },
+          4: { },
+        },
+        head: [['#', 'Action', 'Description', 'Status', 'Details']],
+        body: actionRows,
+        didParseCell: (data) => {
+          if (data.section === 'body' && data.column.index === 3) {
+            const val = data.cell.raw
+            if (val === 'PASS') data.cell.styles.textColor = colors.passed
+            else if (val === 'FAIL') data.cell.styles.textColor = colors.failed
+            else if (val === 'WARN') data.cell.styles.textColor = colors.warning
+          }
+        },
+      })
+      y = doc.lastAutoTable.finalY + 8
+    })
+
+    // ── Footer on every page ──
+    const pageCount = doc.internal.getNumberOfPages()
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i)
+      const pageH = doc.internal.pageSize.getHeight()
+      doc.setFillColor(...colors.dark)
+      doc.rect(0, pageH - 10, pageW, 10, 'F')
+      doc.setFontSize(7)
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(180, 195, 220)
+      doc.text('AI QA Agent  |  Automated Test Report', margin, pageH - 4)
+      doc.text(`Page ${i} of ${pageCount}`, pageW - margin, pageH - 4, { align: 'right' })
+    }
+
+    doc.save(`qa-report-${new Date().toISOString().slice(0, 10)}-${Date.now()}.pdf`)
   }
 
   const passed  = session?.results?.filter(r => r.status === 'passed').length || 0
