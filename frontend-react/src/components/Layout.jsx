@@ -5,6 +5,7 @@ import CopilotPanel from './CopilotPanel'
 import { Menu, Sun, Moon, LogOut } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { useAuth } from '../context/AuthContext'
+import { useThemeSettings } from '../context/ThemeSettingsContext'
 import usePageTitle from '../hooks/usePageTitle'
 
 export default function Layout() {
@@ -12,6 +13,7 @@ export default function Layout() {
   const [showUserMenu, setShowUserMenu] = useState(false)
   const { theme, toggleTheme } = useTheme()
   const { user, logout } = useAuth()
+  const { settings: ts } = useThemeSettings()
   const location = useLocation()
   usePageTitle(location.pathname)
 
@@ -21,7 +23,8 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen dark:bg-[#1A2332] dark:text-slate-200
-                    bg-[#F5F7FA] text-[#2C3E50] relative">
+                    bg-[#F5F7FA] text-[#2C3E50] relative"
+      style={{ fontFamily: `'${ts.font}', system-ui, sans-serif` }}>
 
       {/* Background orbs */}
       <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">

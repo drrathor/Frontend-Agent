@@ -3,7 +3,7 @@ import { useTheme } from '../context/ThemeContext'
 import { useAuth } from '../context/AuthContext'
 import {
   LayoutDashboard, Figma, Code2, Layers, MessageSquare,
-  BarChart2, Pencil, FileText, History, Settings, Sun, Moon, Braces, LogOut, FlaskConical
+  BarChart2, Pencil, FileText, History, Settings, Sun, Moon, Braces, LogOut, FlaskConical, Palette
 } from 'lucide-react'
 
 const BUILD = [
@@ -20,9 +20,10 @@ const TOOLS = [
   { to: '/qa-tester',      icon: FlaskConical,  label: 'QA Tester' },
 ]
 const MANAGE = [
-  { to: '/history',  icon: History,  label: 'History' },
-  { to: '/api-creator', icon: Braces, label: 'API Creator' },
-  { to: '/settings', icon: Settings, label: 'Settings' },
+  { to: '/history',        icon: History,  label: 'History' },
+  { to: '/api-creator',    icon: Braces,   label: 'API Creator' },
+  { to: '/theme-settings', icon: Palette,  label: 'Theme Settings' },
+  { to: '/settings',       icon: Settings, label: 'Settings' },
 ]
 
 function NavItem({ to, icon: Icon, label, onClick }) {

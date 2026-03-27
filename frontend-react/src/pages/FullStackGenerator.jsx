@@ -60,6 +60,16 @@ function cleanCode(raw) {
   return c
 }
 
+/* ─── Unescape literal \n \t \r from AI-returned file content ─── */
+function unescapeContent(content) {
+  if (!content) return ''
+  return content
+    .replace(/\\r\\n/g, '\n')
+    .replace(/\\n/g, '\n')
+    .replace(/\\t/g, '\t')
+    .replace(/\\r/g, '')
+}
+
 /* ─── Build a runnable preview from generated files ─── */
 function buildPreview(files, frontendFramework) {
   const find    = rx => files.find(f => rx.test(f.path || f.name || ''))
@@ -68,24 +78,37 @@ function buildPreview(files, frontendFramework) {
   /* ── HTML/CSS ── */
   if (frontendFramework === 'HTML/CSS') {
     const html = find(/frontend\/index\.html$/i) || find(/index\.html$/i)
-    if (html?.content) return html.content
+    if (html?.content) return unescapeContent(html.content)
     return wrapHtml('<h2 style="color:#64748b;font-family:system-ui">No index.html found in generated files.</h2>')
   }
 
   /* ── React / Next.js ── */
   if (frontendFramework === 'React' || frontendFramework === 'Next.js') {
-    const compFiles = findAll(/frontend\/src\/.+\.(jsx?|tsx?)$/i)
+    // Primary: files under frontend/src/
+    let compFiles = findAll(/frontend\/src\/.+\.(jsx?|tsx?)$/i)
       .filter(f => !/\/(main|index)\.(jsx?|tsx?)$/i.test(f.path || f.name || ''))
-      .sort((a, _b) => {
-        const aIsApp = /\/app\./i.test(a.path || a.name || '')
-        return aIsApp ? 1 : -1
+
+    // Fallback: any jsx/tsx files if primary match found nothing
+    if (compFiles.length === 0) {
+      compFiles = files.filter(f => {
+        const p = f.path || f.name || ''
+        return /\.(jsx?|tsx?)$/i.test(p) &&
+          !/\/(main|index)\.(jsx?|tsx?)$/i.test(p) &&
+          !/node_modules/i.test(p)
       })
+    }
+
+    // Sort: non-App files first, App last (so App wins name conflicts)
+    compFiles = compFiles.sort((a, _b) => {
+      const aIsApp = /\/app\./i.test(a.path || a.name || '')
+      return aIsApp ? 1 : -1
+    })
 
     const cssFiles   = findAll(/frontend\/src\/.+\.css$/i)
-    const cssContent = cssFiles.map(f => f.content || '').join('\n').replace(/<\/style>/gi, '')
+    const cssContent = cssFiles.map(f => unescapeContent(f.content)).join('\n').replace(/<\/style>/gi, '')
 
     const stripped = compFiles.map(f =>
-      `/* ── ${f.path || f.name} ── */\n${cleanCode(f.content)}`
+      `/* ── ${f.path || f.name} ── */\n${cleanCode(unescapeContent(f.content))}`
     ).join('\n\n')
 
     return `<!DOCTYPE html>
@@ -97,11 +120,18 @@ function buildPreview(files, frontendFramework) {
 <script src="https://cdn.tailwindcss.com"><\/script>
 <style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif}${cssContent}<\/style>
 </head><body>
-<div id="root"></div>
-<script type="text/babel" data-presets="react,typescript" data-type="script">
+<div id="root"><div id="__loading__" style="display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:system-ui;color:#94a3b8;font-size:14px">Loading preview…</div></div>
+<script>
+window.onerror = function(msg, _src, line, col) {
+  var el = document.getElementById('root');
+  if (el) el.innerHTML = '<div style="padding:1.5rem;color:#ef4444;font-family:monospace;font-size:12px;border:1px solid #fecaca;border-radius:8px;margin:1rem;background:#fff5f5"><strong>Preview Error</strong> (line ' + line + ':' + col + ')<br><br>' + msg + '</div>';
+  return true;
+};
+<\/script>
+<script type="text/babel" data-presets="react,typescript" data-type="module">
 (function() {
 "use strict";
-const { useState, useEffect, useRef, useCallback, useMemo, useReducer, useContext, createContext } = React;
+const { useState, useEffect, useRef, useCallback, useMemo, useReducer, useContext, createContext, forwardRef, memo } = React;
 
 /* ── Mock react-router-dom ── */
 const BrowserRouter = ({children}) => children;
@@ -118,13 +148,13 @@ const useSearchParams = () => [new URLSearchParams(), ()=>{}];
 
 /* ── Mock axios ── */
 const __mockAxios__ = {
-  get:    () => Promise.resolve({data:{},status:200,headers:{}}),
-  post:   () => Promise.resolve({data:{token:'mock-token',user:{id:1,name:'Demo User',email:'demo@example.com',role:'admin'}},status:200}),
+  get:    (_u, cfg) => Promise.resolve({data: cfg?.__mockData__ || {items:[], data:[], results:[]}, status:200, headers:{}}),
+  post:   (_u, body) => Promise.resolve({data:{token:'mock-token',user:{id:1,name:'Demo User',email:'demo@example.com',role:'admin'}, ...body}, status:200}),
   put:    () => Promise.resolve({data:{},status:200}),
   patch:  () => Promise.resolve({data:{},status:200}),
   delete: () => Promise.resolve({data:{},status:200}),
-  create: function(cfg){ return Object.assign({},this,{defaults:{...cfg}}); },
-  interceptors: {request:{use:()=>{}},response:{use:()=>{}}},
+  create: function(cfg){ return Object.assign(Object.create(this), {defaults:{...cfg}}); },
+  interceptors: {request:{use:()=>0},response:{use:()=>0}},
   defaults: {baseURL:''},
 };
 const axios = __mockAxios__;
@@ -134,19 +164,27 @@ window.axios = axios;
 const __store__ = {};
 const localStorage = {
   getItem: k => __store__[k] ?? null,
-  setItem: (k,v) => { __store__[k]=v; },
+  setItem: (k,v) => { __store__[k]=String(v); },
   removeItem: k => { delete __store__[k]; },
   clear: () => { Object.keys(__store__).forEach(k=>delete __store__[k]); },
 };
 window.localStorage = localStorage;
 
+/* ── Mock common globals ── */
+const process = { env: { NODE_ENV: 'development', REACT_APP_API_URL: '' } };
+const __DEV__ = true;
+
 ${stripped}
 
 /* ── Auto-detect & render root component ── */
-const __NAMES__ = ['App','Application','Root','Home','Main','Index','Dashboard','Layout','Page'];
+const __NAMES__ = [
+  'App','Application','Root','Home','Main','Index','Dashboard','Layout','Page',
+  'TodoApp','SchoolApp','TaskApp','ShopApp','BlogApp','ChatApp','AdminApp',
+  'StudentApp','CourseApp','EcommerceApp','PortfolioApp','CRMApp','ERPApp',
+];
 let __Root__ = null;
 for (const n of __NAMES__) {
-  try { if (typeof eval(n) === 'function') { __Root__ = eval(n); break; } } catch(e){}
+  try { if (typeof eval(n) === 'function') { __Root__ = eval(n); break; } } catch(_e){}
 }
 if (!__Root__) {
   __Root__ = () => React.createElement('div',
@@ -154,10 +192,12 @@ if (!__Root__) {
     '⚠ No App component found. Ensure your root component is named App, Home, or Dashboard.'
   );
 }
+var __loadEl__ = document.getElementById('__loading__');
+if (__loadEl__) __loadEl__.remove();
 try {
   ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(__Root__));
 } catch(e) {
-  document.getElementById('root').innerHTML = '<div style="padding:2rem;color:#ef4444;font-family:monospace;font-size:13px;border:1px solid #fecaca;border-radius:8px;margin:1rem;background:#fff5f5"><strong>Preview Error:</strong><br>' + e.message + '</div>';
+  document.getElementById('root').innerHTML = '<div style="padding:1.5rem;color:#ef4444;font-family:monospace;font-size:12px;border:1px solid #fecaca;border-radius:8px;margin:1rem;background:#fff5f5"><strong>Preview Error:</strong><br><br>' + e.message + '</div>';
 }
 })();
 <\/script>
@@ -169,9 +209,10 @@ try {
     const appVue = find(/frontend\/src\/app\.vue$/i) || find(/app\.vue$/i)
     if (!appVue) return wrapHtml('<p style="color:#ef4444;font-family:system-ui">No App.vue found in generated files.</p>')
 
-    const tplMatch  = appVue.content?.match(/<template>([\s\S]*?)<\/template>/)
-    const sctMatch  = appVue.content?.match(/<script[^>]*>([\s\S]*?)<\/script>/)
-    const styMatch  = appVue.content?.match(/<style[^>]*>([\s\S]*?)<\/style>/)
+    const vueContent = unescapeContent(appVue.content)
+    const tplMatch  = vueContent.match(/<template>([\s\S]*?)<\/template>/)
+    const sctMatch  = vueContent.match(/<script[^>]*>([\s\S]*?)<\/script>/)
+    const styMatch  = vueContent.match(/<style[^>]*>([\s\S]*?)<\/style>/)
 
     const template = tplMatch ? tplMatch[1].trim() : '<div>App.vue template not found</div>'
     const styleBlk = styMatch ? styMatch[1].trim() : ''
