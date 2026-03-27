@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import axios from 'axios'
-import jsPDF from 'jspdf'
+import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import {
   FlaskConical, Globe, Play, RefreshCw, CheckCircle, XCircle, AlertTriangle,
   Camera, Clock, BarChart2, ChevronDown, ChevronRight, Download,
   Shield, Search, FileText, Zap, Eye, Pause, Bot, Terminal,
   MousePointer, Type, MonitorSmartphone, ArrowRight, Sparkles, Brain,
-  PanelRightOpen, PanelRightClose, Radio, Maximize2, SkipBack, SkipForward
+  PanelRightOpen, PanelRightClose, Radio, Maximize2, SkipBack, SkipForward,
+  Bookmark, BookOpen, Key, Lightbulb, Trash2, LogIn, RotateCcw
 } from 'lucide-react'
 
 const STATUS_STYLE = {
@@ -45,14 +46,38 @@ export default function QATester() {
   const [livePanel, setLivePanel] = useState(false)
   const [livePanelIdx, setLivePanelIdx] = useState(-1)  // -1 = auto-follow latest
   const [autoFollow, setAutoFollow] = useState(true)
+  // Auth
+  const [showAuth, setShowAuth] = useState(false)
+  const [auth, setAuth] = useState({ loginUrl: '', usernameSelector: 'input[name=email],input[type=email]', username: '', passwordSelector: 'input[type=password]', password: '', submitSelector: 'button[type=submit]' })
+  // Saved plans
+  const [savedPlans, setSavedPlans] = useState([])
+  const [showSavedPlans, setShowSavedPlans] = useState(false)
+  const [planName, setPlanName] = useState('')
+  const [savingPlan, setSavingPlan] = useState(false)
+  // AI fix suggestions
+  const [fixSuggestions, setFixSuggestions] = useState({})
+  const [loadingFix, setLoadingFix] = useState({})
+  // Re-run
+  const [rerunning, setRerunning] = useState(false)
+  // CUA mode
+  const [cuaMode, setCuaMode] = useState(false)
+  const [anthropicKey, setAnthropicKey] = useState(() => localStorage.getItem('anthropic-api-key') || '')
+  const [showCuaConfig, setShowCuaConfig] = useState(false)
   const pollRef = useRef(null)
+  const eventSourceRef = useRef(null)
   const slideshowRef = useRef(null)
   const logEndRef = useRef(null)
   const prevScreenshotCount = useRef(0)
 
   const getApiKey = () => localStorage.getItem('gemini-api-key') || ''
+  const saveAnthropicKey = (k) => { setAnthropicKey(k); localStorage.setItem('anthropic-api-key', k) }
 
-  // ── Step 1: AI scans the page with vision ──
+  // Load saved plans on mount
+  useEffect(() => {
+    axios.get('/api/qa-tester/plans').then(({ data }) => setSavedPlans(data)).catch(() => {})
+  }, [])
+
+  // ── Step 1: AI scans the page (Standard or CUA mode) ──
   const scanSite = async () => {
     if (!url.trim()) return
     setScanning(true)
@@ -62,8 +87,10 @@ export default function QATester() {
     setSession(null)
     setSessionId(null)
     try {
-      const { data } = await axios.post('/api/qa-tester/scan', {
-        url: url.trim(), testType, customInstructions, apiKey: getApiKey(),
+      const endpoint = cuaMode ? '/api/qa-tester/cua-scan' : '/api/qa-tester/scan'
+      const apiKey = cuaMode ? anthropicKey : getApiKey()
+      const { data } = await axios.post(endpoint, {
+        url: url.trim(), testType, customInstructions, apiKey,
       })
       setSiteSummary(data.siteSummary || '')
       setTestPlan(data.testPlan || [])
@@ -75,16 +102,20 @@ export default function QATester() {
     }
   }
 
-  // ── Step 2: Run the AI test plan ──
+  // ── Step 2: Run the test plan (Standard or CUA mode) ──
   const runTests = async () => {
     if (!testPlan.length) return
     setRunning(true)
     setError('')
     setSession(null)
     setShowLog(true)
+    setFixSuggestions({})
     try {
-      const { data } = await axios.post('/api/qa-tester/run', {
-        url: url.trim(), testPlan, apiKey: getApiKey(),
+      const endpoint = cuaMode ? '/api/qa-tester/cua-run' : '/api/qa-tester/run'
+      const apiKey = cuaMode ? anthropicKey : getApiKey()
+      const { data } = await axios.post(endpoint, {
+        url: url.trim(), testPlan, apiKey,
+        auth: showAuth && auth.loginUrl ? auth : null,
       })
       setSessionId(data.sessionId)
     } catch (err) {
@@ -93,22 +124,126 @@ export default function QATester() {
     }
   }
 
-  // ── Poll progress ──
+  // ── Re-run only failed tests ──
+  const rerunFailed = async () => {
+    if (!session || !sessionId) return
+    const failedIds = session.results?.filter(r => r.status === 'failed').map(r => String(r.id)) || []
+    if (!failedIds.length) return
+    setRerunning(true)
+    setError('')
+    try {
+      const { data } = await axios.post('/api/qa-tester/rerun', {
+        sessionId, testIds: failedIds, apiKey: getApiKey(),
+      })
+      setSession(null)
+      setSessionId(data.sessionId)
+      setRunning(true)
+      setShowLog(true)
+      setFixSuggestions({})
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to re-run tests')
+    } finally {
+      setRerunning(false)
+    }
+  }
+
+  // ── Get AI fix suggestion for a failed test ──
+  const getFix = async (testId) => {
+    if (loadingFix[testId]) return
+    setLoadingFix(prev => ({ ...prev, [testId]: true }))
+    try {
+      const { data } = await axios.post('/api/qa-tester/fix', { sessionId, testId, apiKey: getApiKey() })
+      setFixSuggestions(prev => ({ ...prev, [testId]: data }))
+    } catch (err) {
+      setFixSuggestions(prev => ({ ...prev, [testId]: { error: err.response?.data?.error || 'Failed to get suggestion' } }))
+    } finally {
+      setLoadingFix(prev => ({ ...prev, [testId]: false }))
+    }
+  }
+
+  // ── Save current test plan ──
+  const savePlan = async () => {
+    if (!testPlan.length || !planName.trim()) return
+    setSavingPlan(true)
+    try {
+      const { data } = await axios.post('/api/qa-tester/plans', {
+        name: planName.trim(), url: url.trim(), testPlan, testType, customInstructions,
+      })
+      setSavedPlans(prev => [data, ...prev])
+      setPlanName('')
+    } catch (err) {
+      setError('Failed to save plan')
+    } finally {
+      setSavingPlan(false)
+    }
+  }
+
+  // ── Load a saved plan ──
+  const loadPlan = (plan) => {
+    if (plan.url) setUrl(plan.url)
+    setTestPlan(plan.testPlan)
+    setSiteSummary('')
+    if (plan.testType) setTestType(plan.testType)
+    if (plan.customInstructions) setCustomInstructions(plan.customInstructions)
+    setShowSavedPlans(false)
+  }
+
+  // ── Delete a saved plan ──
+  const deletePlan = async (id, e) => {
+    e.stopPropagation()
+    try {
+      await axios.delete(`/api/qa-tester/plans/${id}`)
+      setSavedPlans(prev => prev.filter(p => p.id !== id))
+    } catch (_) {}
+  }
+
+  // ── SSE live updates (with polling fallback) ──
   useEffect(() => {
     if (!sessionId) return
-    const poll = async () => {
+    // Close any existing connection
+    if (eventSourceRef.current) { eventSourceRef.current.close(); eventSourceRef.current = null }
+    if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null }
+
+    const es = new EventSource(`/api/qa-tester/events/${sessionId}`)
+    eventSourceRef.current = es
+
+    es.onmessage = (e) => {
       try {
-        const { data } = await axios.get(`/api/qa-tester/status/${sessionId}`)
+        const data = JSON.parse(e.data)
         setSession(data)
         if (data.status === 'completed' || data.status === 'error') {
           setRunning(false)
-          clearInterval(pollRef.current)
+          es.close()
+          eventSourceRef.current = null
         }
       } catch (_) {}
     }
-    poll()
-    pollRef.current = setInterval(poll, 1200)
-    return () => clearInterval(pollRef.current)
+
+    es.onerror = () => {
+      es.close()
+      eventSourceRef.current = null
+      // Fallback to polling
+      if (!pollRef.current) {
+        const poll = async () => {
+          try {
+            const { data } = await axios.get(`/api/qa-tester/status/${sessionId}`)
+            setSession(data)
+            if (data.status === 'completed' || data.status === 'error') {
+              setRunning(false)
+              clearInterval(pollRef.current)
+              pollRef.current = null
+            }
+          } catch (_) {}
+        }
+        poll()
+        pollRef.current = setInterval(poll, 1200)
+      }
+    }
+
+    return () => {
+      if (eventSourceRef.current) { eventSourceRef.current.close(); eventSourceRef.current = null }
+      if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null }
+    }
   }, [sessionId])
 
   // ── Auto-open live panel when tests start ──
@@ -213,7 +348,7 @@ export default function QATester() {
     doc.text('Project Information', margin, y)
     y += 6
 
-    doc.autoTable({
+    autoTable(doc, {
       startY: y,
       margin: { left: margin, right: margin },
       theme: 'grid',
@@ -320,7 +455,7 @@ export default function QATester() {
       ]
     })
 
-    doc.autoTable({
+    autoTable(doc, {
       startY: y,
       margin: { left: margin, right: margin },
       theme: 'grid',
@@ -376,7 +511,7 @@ export default function QATester() {
         ]
       })
 
-      doc.autoTable({
+      autoTable(doc, {
         startY: y,
         margin: { left: margin + 4, right: margin },
         theme: 'striped',
@@ -435,10 +570,36 @@ export default function QATester() {
     <div className={`transition-all duration-300 min-w-0 ${livePanel && liveScreenshots.length > 0 ? 'flex-1' : 'w-full'}`}>
       {/* Header */}
       <div className="mb-6">
-        <div className="flex items-center gap-2 mb-1">
-          <FlaskConical size={20} className="text-violet-400" />
-          <h1 className="text-2xl font-black text-head tracking-tight">AI QA Agent</h1>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-violet/[0.15] text-violet-300 border border-violet/20">Vision-Powered</span>
+        <div className="flex items-center gap-2 mb-1 flex-wrap">
+          <FlaskConical size={20} className={cuaMode ? 'text-cyan-400' : 'text-violet-400'} />
+          <h1 className="text-2xl font-black text-head tracking-tight">
+            {cuaMode ? 'CUA QA Agent' : 'AI QA Agent'}
+          </h1>
+          {cuaMode
+            ? <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/20">Claude Computer Use</span>
+            : <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-violet/[0.15] text-violet-300 border border-violet/20">Vision-Powered</span>
+          }
+
+          {/* CUA / Standard toggle */}
+          <div className="flex items-center gap-1 ml-1 p-0.5 rounded-lg dark:bg-white/[0.04] bg-black/[0.04] border dark:border-white/[0.06] border-black/[0.06]">
+            <button onClick={() => { setCuaMode(false); setShowCuaConfig(false) }}
+              className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all ${!cuaMode ? 'dark:bg-white/[0.1] bg-white shadow text-head' : 'text-muted hover:text-head'}`}>
+              Standard
+            </button>
+            <button onClick={() => setCuaMode(true)}
+              className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all ${cuaMode ? 'bg-cyan-500/20 text-cyan-300' : 'text-muted hover:text-head'}`}>
+              CUA
+            </button>
+          </div>
+
+          {cuaMode && (
+            <button onClick={() => setShowCuaConfig(p => !p)}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition
+                ${anthropicKey ? 'dark:border-cyan-500/20 dark:bg-cyan-500/10 text-cyan-400 border-cyan-300/30 bg-cyan-50' : 'border-rose-500/20 bg-rose-500/10 text-rose-400'}`}>
+              <Key size={10} /> {anthropicKey ? 'Key Set ✓' : 'Set API Key'}
+            </button>
+          )}
+
           {liveScreenshots.length > 0 && (
             <button onClick={() => setLivePanel(p => !p)}
               className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all
@@ -450,7 +611,31 @@ export default function QATester() {
             </button>
           )}
         </div>
-        <p className="text-sm text-muted">AI sees your website, plans smart test scenarios, executes actions, and validates results with screenshots</p>
+
+        {/* CUA API Key config */}
+        {cuaMode && showCuaConfig && (
+          <div className="mt-3 p-3 rounded-xl border dark:border-cyan-500/20 border-cyan-200/60 dark:bg-cyan-500/[0.04] bg-cyan-50/50">
+            <p className="text-xs font-bold text-cyan-400 mb-2 flex items-center gap-1.5"><Key size={12} /> Anthropic API Key (for Claude Computer Use)</p>
+            <div className="flex gap-2">
+              <input type="password" value={anthropicKey} onChange={e => saveAnthropicKey(e.target.value)}
+                placeholder="sk-ant-..."
+                className="flex-1 text-xs rounded-lg px-3 py-2 outline-none font-mono
+                  dark:bg-black/40 dark:border dark:border-white/[0.08] dark:text-slate-200
+                  bg-white border border-black/[0.08] focus:ring-1 focus:ring-cyan-400/30 transition" />
+              <button onClick={() => setShowCuaConfig(false)}
+                className="px-3 py-2 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/20 hover:bg-cyan-500/30 transition">
+                Save
+              </button>
+            </div>
+            <p className="text-[10px] text-muted mt-1.5">Requires a model with computer use support (claude-opus-4-6 or claude-sonnet-4-6). Key is stored in localStorage.</p>
+          </div>
+        )}
+
+        <p className="text-sm text-muted mt-1">
+          {cuaMode
+            ? 'Claude directly controls the browser — sees screenshots, clicks, types, and navigates like a human QA engineer'
+            : 'AI sees your website, plans smart test scenarios, executes actions, and validates results with screenshots'}
+        </p>
       </div>
 
       {/* Error */}
@@ -468,6 +653,18 @@ export default function QATester() {
           <div className="flex items-center gap-2 mb-4">
             <Bot size={16} className="text-cyan-400" />
             <h2 className="text-sm font-bold text-head">Target Website</h2>
+            <div className="ml-auto flex items-center gap-1.5">
+              <button onClick={() => setShowAuth(p => !p)}
+                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition
+                  ${showAuth ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' : 'dark:border-white/[0.08] dark:text-slate-400 border-black/[0.08] text-slate-500 hover:text-head'}`}>
+                <Key size={11} /> Auth
+              </button>
+              <button onClick={() => setShowSavedPlans(p => !p)}
+                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition
+                  ${showSavedPlans ? 'bg-violet/10 border-violet/20 text-violet-300' : 'dark:border-white/[0.08] dark:text-slate-400 border-black/[0.08] text-slate-500 hover:text-head'}`}>
+                <BookOpen size={11} /> Plans {savedPlans.length > 0 && <span className="ml-0.5 text-[9px] font-bold bg-violet/20 text-violet-300 px-1 rounded">{savedPlans.length}</span>}
+              </button>
+            </div>
           </div>
           <div className="space-y-3">
             <div className="flex gap-2">
@@ -487,7 +684,9 @@ export default function QATester() {
                   shadow-[0_4px_16px_rgba(74,144,226,0.3)]
                   hover:shadow-[0_6px_24px_rgba(74,144,226,0.45)] hover:-translate-y-0.5
                   disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0">
-                {scanning ? <><RefreshCw size={14} className="animate-spin" />AI Scanning...</> : <><Brain size={14} />Scan & Plan</>}
+                {scanning
+                  ? <><RefreshCw size={14} className="animate-spin" />{cuaMode ? 'Claude Scanning…' : 'AI Scanning…'}</>
+                  : cuaMode ? <><Brain size={14} />CUA Scan & Plan</> : <><Brain size={14} />Scan & Plan</>}
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -515,6 +714,80 @@ export default function QATester() {
                     bg-slate-50 border border-black/[0.08] focus:ring-2 focus:ring-violet/30 transition" />
               </div>
             </div>
+
+            {/* ── Auth Section ── */}
+            {showAuth && (
+              <div className="p-3 rounded-xl border dark:border-amber-500/20 border-amber-200/60 dark:bg-amber-500/[0.04] bg-amber-50/50 space-y-2">
+                <div className="flex items-center gap-1.5 mb-2">
+                  <LogIn size={13} className="text-amber-400" />
+                  <span className="text-xs font-bold text-amber-400">Login Before Testing (Optional)</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="url" value={auth.loginUrl} onChange={e => setAuth(a => ({ ...a, loginUrl: e.target.value }))}
+                    placeholder="Login URL (e.g. /login)"
+                    className="col-span-2 w-full text-xs rounded-lg px-3 py-2 outline-none font-mono
+                      dark:bg-black/40 dark:border dark:border-white/[0.08] dark:text-slate-200
+                      bg-white border border-black/[0.08] focus:ring-1 focus:ring-amber-400/30 transition" />
+                  <input type="text" value={auth.username} onChange={e => setAuth(a => ({ ...a, username: e.target.value }))}
+                    placeholder="Username / Email"
+                    className="w-full text-xs rounded-lg px-3 py-2 outline-none
+                      dark:bg-black/40 dark:border dark:border-white/[0.08] dark:text-slate-200
+                      bg-white border border-black/[0.08] focus:ring-1 focus:ring-amber-400/30 transition" />
+                  <input type="password" value={auth.password} onChange={e => setAuth(a => ({ ...a, password: e.target.value }))}
+                    placeholder="Password"
+                    className="w-full text-xs rounded-lg px-3 py-2 outline-none
+                      dark:bg-black/40 dark:border dark:border-white/[0.08] dark:text-slate-200
+                      bg-white border border-black/[0.08] focus:ring-1 focus:ring-amber-400/30 transition" />
+                  <input type="text" value={auth.usernameSelector} onChange={e => setAuth(a => ({ ...a, usernameSelector: e.target.value }))}
+                    placeholder="Username field selector"
+                    className="w-full text-xs rounded-lg px-3 py-2 outline-none font-mono
+                      dark:bg-black/40 dark:border dark:border-white/[0.08] dark:text-slate-200
+                      bg-white border border-black/[0.08] focus:ring-1 focus:ring-amber-400/30 transition" />
+                  <input type="text" value={auth.passwordSelector} onChange={e => setAuth(a => ({ ...a, passwordSelector: e.target.value }))}
+                    placeholder="Password field selector"
+                    className="w-full text-xs rounded-lg px-3 py-2 outline-none font-mono
+                      dark:bg-black/40 dark:border dark:border-white/[0.08] dark:text-slate-200
+                      bg-white border border-black/[0.08] focus:ring-1 focus:ring-amber-400/30 transition" />
+                  <input type="text" value={auth.submitSelector} onChange={e => setAuth(a => ({ ...a, submitSelector: e.target.value }))}
+                    placeholder="Submit button selector"
+                    className="col-span-2 w-full text-xs rounded-lg px-3 py-2 outline-none font-mono
+                      dark:bg-black/40 dark:border dark:border-white/[0.08] dark:text-slate-200
+                      bg-white border border-black/[0.08] focus:ring-1 focus:ring-amber-400/30 transition" />
+                </div>
+              </div>
+            )}
+
+            {/* ── Saved Plans Panel ── */}
+            {showSavedPlans && (
+              <div className="p-3 rounded-xl border dark:border-violet/20 border-violet-200/60 dark:bg-violet/[0.04] bg-violet-50/50">
+                <div className="flex items-center gap-1.5 mb-3">
+                  <Bookmark size={13} className="text-violet-400" />
+                  <span className="text-xs font-bold text-violet-300">Saved Test Plans</span>
+                </div>
+                {savedPlans.length === 0 ? (
+                  <p className="text-xs text-muted text-center py-2">No saved plans yet. Save a plan after scanning.</p>
+                ) : (
+                  <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                    {savedPlans.map(plan => (
+                      <div key={plan.id} onClick={() => loadPlan(plan)}
+                        className="flex items-center gap-2 p-2.5 rounded-lg cursor-pointer
+                          dark:bg-white/[0.03] bg-white border dark:border-white/[0.06] border-black/[0.06]
+                          hover:dark:border-violet/30 hover:border-violet-300/40 transition group">
+                        <FileText size={12} className="text-violet-400 flex-shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-semibold text-head truncate">{plan.name}</p>
+                          <p className="text-[10px] text-muted truncate">{plan.url} · {plan.testPlan?.length} tests</p>
+                        </div>
+                        <button onClick={(e) => deletePlan(plan.id, e)}
+                          className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-rose-500/10 text-rose-400 transition">
+                          <Trash2 size={11} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -532,20 +805,38 @@ export default function QATester() {
         {/* ── Test Plan ── */}
         {testPlan.length > 0 && (
           <div className={card}>
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
               <div className="flex items-center gap-2">
-                <FileText size={16} className="text-amber-400" />
-                <h2 className="text-sm font-bold text-head">AI Test Plan</h2>
-                <span className="text-xs text-muted">{testPlan.length} scenarios</span>
+                <FileText size={16} className={cuaMode ? 'text-cyan-400' : 'text-amber-400'} />
+                <h2 className="text-sm font-bold text-head">{cuaMode ? 'CUA Test Plan' : 'AI Test Plan'}</h2>
+                <span className="text-xs text-muted">{testPlan.length} {cuaMode ? 'objectives' : 'scenarios'}</span>
+                {cuaMode && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/20">Claude Controls Browser</span>}
               </div>
-              <button onClick={runTests} disabled={running}
-                className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-bold transition-all
-                  bg-gradient-to-r from-emerald-500 to-emerald-600 text-white
-                  shadow-[0_4px_16px_rgba(16,185,129,0.3)]
-                  hover:shadow-[0_6px_24px_rgba(16,185,129,0.45)] hover:-translate-y-0.5
-                  disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0">
-                {running ? <><RefreshCw size={14} className="animate-spin" />Running...</> : <><Play size={14} />Run All Tests</>}
-              </button>
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-1">
+                  <input type="text" value={planName} onChange={e => setPlanName(e.target.value)}
+                    placeholder="Plan name…" onKeyDown={e => e.key === 'Enter' && savePlan()}
+                    className="w-28 text-xs rounded-lg px-2.5 py-1.5 outline-none
+                      dark:bg-black/40 dark:border dark:border-white/[0.08] dark:text-slate-200
+                      bg-slate-50 border border-black/[0.08] focus:ring-1 focus:ring-violet/30 transition" />
+                  <button onClick={savePlan} disabled={savingPlan || !planName.trim()}
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition
+                      dark:border-white/[0.1] dark:text-slate-300 dark:hover:bg-white/[0.06]
+                      border-black/[0.08] text-slate-600 hover:bg-black/[0.04] disabled:opacity-40 disabled:cursor-not-allowed">
+                    <Bookmark size={11} /> {savingPlan ? 'Saving…' : 'Save'}
+                  </button>
+                </div>
+                <button onClick={runTests} disabled={running}
+                  className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-bold transition-all
+                    bg-gradient-to-r from-emerald-500 to-emerald-600 text-white
+                    shadow-[0_4px_16px_rgba(16,185,129,0.3)]
+                    hover:shadow-[0_6px_24px_rgba(16,185,129,0.45)] hover:-translate-y-0.5
+                    disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0">
+                  {running
+                    ? <><RefreshCw size={14} className="animate-spin" />{cuaMode ? 'Claude Running…' : 'Running…'}</>
+                    : cuaMode ? <><Brain size={14} />Run with Claude CUA</> : <><Play size={14} />Run All Tests</>}
+                </button>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -596,11 +887,45 @@ export default function QATester() {
                       <div className="px-4 pb-4 pt-0 border-t dark:border-white/[0.05] border-black/[0.05]">
                         <div className="pt-3 space-y-3">
                           <div>
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Description</span>
-                            <p className="text-xs text-soft mt-0.5">{tc.description}</p>
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-muted">{tc.objective ? 'Objective' : 'Description'}</span>
+                            <p className="text-xs text-soft mt-0.5">{tc.objective || tc.description}</p>
                           </div>
 
-                          {/* Actions */}
+                          {/* CUA Result: show reasoning + step log */}
+                          {result?.mode === 'cua' && result.reasoning && (
+                            <div className="p-3 rounded-xl dark:bg-cyan-500/[0.05] bg-cyan-50/80 border dark:border-cyan-500/15 border-cyan-200/50">
+                              <p className="text-[10px] font-bold text-cyan-400 mb-1.5 flex items-center gap-1"><Brain size={10} /> Claude's Reasoning</p>
+                              <p className="text-xs text-soft leading-relaxed">{result.reasoning}</p>
+                              {result.issues?.length > 0 && (
+                                <ul className="mt-2 space-y-0.5">
+                                  {result.issues.map((iss, i) => <li key={i} className="text-[11px] text-rose-400">• {iss}</li>)}
+                                </ul>
+                              )}
+                              {result.suggestion && <p className="mt-1.5 text-[11px] text-amber-400">Suggestion: {result.suggestion}</p>}
+                              <div className="flex items-center gap-3 mt-2 pt-2 border-t dark:border-white/[0.05] border-black/[0.05]">
+                                <span className="text-[10px] text-muted flex items-center gap-1"><Zap size={9} /> {result.steps || 0} browser steps</span>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* CUA Step Log */}
+                          {result?.mode === 'cua' && result.stepLog?.length > 0 && (
+                            <div>
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Browser Actions by Claude</span>
+                              <div className="mt-1.5 space-y-0.5 max-h-40 overflow-y-auto">
+                                {result.stepLog.map((s, i) => (
+                                  <div key={i} className="flex items-center gap-2 text-[10px] p-1.5 rounded dark:bg-white/[0.02] bg-black/[0.02]">
+                                    <span className="w-4 h-4 rounded flex items-center justify-center text-[9px] font-bold dark:bg-cyan-500/20 bg-cyan-100 text-cyan-400 flex-shrink-0">{s.step}</span>
+                                    <span className="text-cyan-400/70 font-mono font-bold flex-shrink-0">{s.action}</span>
+                                    <span className="text-muted truncate">{s.message}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Actions (Standard mode only) */}
+                          {(!result?.mode && tc.actions?.length > 0) && (
                           <div>
                             <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Actions</span>
                             <div className="mt-1.5 space-y-1">
@@ -657,6 +982,7 @@ export default function QATester() {
                               })}
                             </div>
                           </div>
+                          )}
 
                           {/* Screenshot */}
                           {result?.screenshot && sessionId && (
@@ -665,6 +991,63 @@ export default function QATester() {
                               <img src={`/api/qa-tester/screenshot/${sessionId}/${result.screenshot}`} alt={tc.name}
                                 className="rounded-lg border dark:border-white/[0.1] border-black/[0.1] cursor-pointer max-h-48 object-cover w-full"
                                 onClick={e => { e.stopPropagation(); setViewingScreenshot(`/api/qa-tester/screenshot/${sessionId}/${result.screenshot}`) }} />
+                            </div>
+                          )}
+
+                          {/* AI Fix Suggestion (for failed tests) */}
+                          {result?.status === 'failed' && (
+                            <div>
+                              <div className="flex items-center gap-2 mb-1.5">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted">AI Fix Suggestion</span>
+                                {!fixSuggestions[tc.id] && (
+                                  <button onClick={e => { e.stopPropagation(); getFix(tc.id) }}
+                                    disabled={loadingFix[tc.id]}
+                                    className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold transition
+                                      bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20
+                                      disabled:opacity-50 disabled:cursor-not-allowed">
+                                    {loadingFix[tc.id]
+                                      ? <><RefreshCw size={9} className="animate-spin" />Analyzing…</>
+                                      : <><Lightbulb size={9} />Get Fix</>}
+                                  </button>
+                                )}
+                              </div>
+                              {fixSuggestions[tc.id] && (
+                                fixSuggestions[tc.id].error
+                                  ? <p className="text-xs text-rose-400">{fixSuggestions[tc.id].error}</p>
+                                  : <div className="p-3 rounded-xl dark:bg-amber-500/[0.06] bg-amber-50 border dark:border-amber-500/15 border-amber-200/60 space-y-2 text-xs">
+                                      <div className="flex items-center gap-1.5">
+                                        <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase
+                                          ${fixSuggestions[tc.id].severity === 'critical' ? 'bg-rose-500/15 text-rose-400' :
+                                            fixSuggestions[tc.id].severity === 'high' ? 'bg-orange-500/15 text-orange-400' :
+                                            fixSuggestions[tc.id].severity === 'medium' ? 'bg-amber-500/15 text-amber-400' :
+                                            'bg-slate-500/15 text-slate-400'}`}>
+                                          {fixSuggestions[tc.id].severity}
+                                        </span>
+                                        <button onClick={e => { e.stopPropagation(); getFix(tc.id) }}
+                                          className="ml-auto text-[9px] text-muted hover:text-head transition flex items-center gap-1">
+                                          <RotateCcw size={9} /> Refresh
+                                        </button>
+                                      </div>
+                                      <div>
+                                        <p className="text-[10px] font-bold text-amber-400 mb-0.5">Root Cause</p>
+                                        <p className="text-soft leading-relaxed">{fixSuggestions[tc.id].rootCause}</p>
+                                      </div>
+                                      <div>
+                                        <p className="text-[10px] font-bold text-emerald-400 mb-0.5">Fix</p>
+                                        <p className="text-soft leading-relaxed">{fixSuggestions[tc.id].fix}</p>
+                                      </div>
+                                      {fixSuggestions[tc.id].codeExample && (
+                                        <div>
+                                          <p className="text-[10px] font-bold text-cyan-400 mb-0.5">Code Example</p>
+                                          <pre className="text-[10px] p-2 rounded-lg dark:bg-black/40 bg-slate-100 overflow-x-auto font-mono text-slate-300 whitespace-pre-wrap">{fixSuggestions[tc.id].codeExample}</pre>
+                                        </div>
+                                      )}
+                                      <div>
+                                        <p className="text-[10px] font-bold text-violet-400 mb-0.5">Verification</p>
+                                        <p className="text-soft leading-relaxed">{fixSuggestions[tc.id].verification}</p>
+                                      </div>
+                                    </div>
+                              )}
                             </div>
                           )}
                         </div>
@@ -745,13 +1128,22 @@ export default function QATester() {
                   <BarChart2 size={16} className="text-cyan-400" />
                   <h2 className="text-sm font-bold text-head">Results</h2>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   {!showLog && session.agentLog?.length > 0 && (
                     <button onClick={() => setShowLog(true)}
                       className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition
                         dark:border-white/[0.1] dark:text-slate-300 dark:hover:bg-white/[0.06]
                         border-black/[0.08] text-slate-600 hover:bg-black/[0.04]">
                       <Terminal size={12} /> View Log
+                    </button>
+                  )}
+                  {failed > 0 && (
+                    <button onClick={rerunFailed} disabled={rerunning}
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition
+                        dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20
+                        border-rose-300/40 bg-rose-50 text-rose-500 hover:bg-rose-100
+                        disabled:opacity-50 disabled:cursor-not-allowed">
+                      {rerunning ? <><RefreshCw size={12} className="animate-spin" />Re-running…</> : <><RotateCcw size={12} /> Re-run Failed ({failed})</>}
                     </button>
                   )}
                   <button onClick={downloadReport}

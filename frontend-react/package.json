@@ -10,8 +10,8 @@
   },
   "dependencies": {
     "axios": "^1.7.2",
-    "jspdf": "^4.2.1",
-    "jspdf-autotable": "^5.0.7",
+    "jspdf": "^2.5.1",
+    "jspdf-autotable": "^3.8.2",
     "jszip": "^3.10.1",
     "lucide-react": "^0.441.0",
     "react": "^18.3.1",
